@@ -140,7 +140,7 @@ const hdr = (r, g, b) => new THREE.Color().setRGB(r, g, b);
    scales the whole surface toward a polish it should not have. */
 /* ========================================================== 5 · the world */
 const WORLD = {};                 /* named handles the page can animate */
-const WORD_Z = 3.0;
+
 function buildWordmark() {
   /* The word is set to the frame width, so a short word is a *taller* word.
      Four letters at the old tracking put a 400-pixel cap height across the
@@ -171,24 +171,32 @@ function buildWordmark() {
     /* the vertical wash is baked per glyph so the whole word shares one ramp */
     const gy0 = PAD + g.asc - ascMax, gy1 = PAD + g.asc + descMax * .4;
     const grad = x.createLinearGradient(0, gy0, 0, gy1);
-    grad.addColorStop(0, 'rgb(226,236,229)');
-    grad.addColorStop(.52, 'rgb(198,214,203)');
-    grad.addColorStop(1, 'rgb(150,170,157)');
+    grad.addColorStop(0, '#f3fff1');
+    grad.addColorStop(.42, '#d3ead8');
+    grad.addColorStop(.68, '#acc4ae');
+    grad.addColorStop(1, '#5d866d');
     x.fillStyle = grad;
     x.fillText(g.ch, PAD + g.l, PAD + g.asc);
 
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(cw, chh),
       new THREE.MeshBasicMaterial({ map: tx(c, { aniso: 16 }), transparent: true,
-        depthWrite: false, side: THREE.DoubleSide, fog: true, opacity: 1 }));
+        depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, opacity: 1 }));
     mesh.position.set(g.pen + (g.r - g.l) / 2, (g.asc - g.desc) / 2 + (PAD - PAD) , 0);
     mesh.position.y = (g.asc - g.desc) / 2;
     mesh.renderOrder = 12;
+    mesh.layers.set(2);
+    const depth = new THREE.Mesh(mesh.geometry, mesh.material.clone());
+    depth.material.color.set('#42664f');
+    depth.position.set(5, -6, -19);
+    depth.renderOrder = 11;
+    depth.layers.set(2);
+    mesh.add(depth);
+    mesh.userData.depth = depth;
     mesh.frustumCulled = false;
     mesh.userData.baseY = mesh.position.y;
     group.add(mesh);
     WORD.glyphs.push(mesh);
   });
-  group.position.z = WORD_Z;
   scene.add(group);
   WORD.group = group;
   WORD.ink = { xMin: xMin, xMax: xMax, cx: (xMin + xMax) / 2, w: xMax - xMin, asc: ascMax };
@@ -561,6 +569,7 @@ function buildRig() {
   entrancePath = path([CAM[0].p,[10,11,15],[-6,4.3,-9],[SHAFT_X,2.55,-18],[SHAFT_X,2.45,SHAFT_Z],CAM[1].p]);
   entranceLook = path([CAM[0].t,[-2,13,-29],[-8,4.9,-28],[-8,2.6,-32],[-3.4,2.3,-36],CAM[1].t]);
   tmpCam = new THREE.PerspectiveCamera(CAM[0].fov, vpW() / vpH(), .2, 220);
+  camera.layers.enable(2);
 }
 function applyCamera() {
   const progress = clamp(RIG.smooth, 0, CAM.length - 1);
@@ -588,9 +597,10 @@ function applyCamera() {
     fov = lerp(from.fov, to.fov, rise) + mobile * 8;
   }
   const interior = smooth(.53, .94, progress);
-  const drift = lerp(.65, .12, interior);
+  const drift = lerp(.86, .19, interior);
   _p.x += (Math.sin(clock * .25) + RIG.mx * .65) * drift;
-  _p.y += (Math.sin(clock * .19) + RIG.my * .45) * drift * .42;
+  _p.y += (Math.sin(clock * .19) + RIG.my * .45) * drift * .50;
+  _p.z += Math.sin(clock * .17 + progress*.7) * drift * .26;
   _t.x -= RIG.mx * drift * .27;
   camera.position.copy(_p);
   camera.lookAt(_t);
@@ -619,36 +629,25 @@ function progressFor(y) {
 /* ============================================ 10 · the wordmark layout */
 function layoutWord() {
   if (!WORD.group) return;
-  const c = CAM[0];
-  const hp = new THREE.Vector3(c.p[0], c.p[1], c.p[2]);
-  const ht = new THREE.Vector3(c.t[0], c.t[1], c.t[2]);
-  tmpCam.fov = fitAspect(hp, ht, c.fov);
+  const opening = CAM[0];
+  const mobile = clamp((1.55 - vpW() / vpH()) / 1.05, 0, 1);
+  tmpCam.fov = opening.fov + mobile * 9;
   tmpCam.aspect = vpW() / vpH();
-  tmpCam.position.copy(hp);
-  tmpCam.lookAt(ht);
-  tmpCam.updateProjectionMatrix(); tmpCam.updateMatrixWorld(true);
-  const hit = (nx, ny) => {
-    const v = new THREE.Vector3(nx, ny, .5).unproject(tmpCam).sub(tmpCam.position).normalize();
-    return tmpCam.position.clone().addScaledVector(v, (WORD_Z - tmpCam.position.z) / v.z);
-  };
-  const L = hit(-1, 0), R = hit(1, 0);
-  /* Judge the frame by its shape, not its width. What forces the word up and
-     in is a *tall* frame, and a 768-wide tablet held upright is as tall as a
-     phone — on a width test it took the desktop baseline and sat below the
-     fold with only the top of the G showing. */
-  const narrow = vpW() / vpH() < 1.05;
-  /* Four wide-tracked letters reach the frame edge exactly; pushing past it,
-     as the six-letter word could afford to, decapitates the K and the E. The
-     narrow branch is held a little inside the edge because a phone frame has
-     no gutter to lose the tracking that trails the final letter into. */
-  const fill = narrow ? .84 : 1.00;
-  const s = (R.x - L.x) * fill / WORD.ink.w;
-  /* on a tall frame the mounds sit near mid-height, so the baseline has to
-     ride above them or the wordmark disappears below the frame */
-  const base = hit(0, narrow ? -.16 : -.585);
-  WORD.group.scale.setScalar(s);
-  WORD.group.position.set(-WORD.ink.cx * s, base.y, WORD_Z);
-  WORD.rise = WORD.ink.asc * s * 1.25;
+  tmpCam.position.set(...opening.p);
+  const target = new THREE.Vector3(...opening.t);
+  tmpCam.position.addScaledVector(new THREE.Vector3().subVectors(tmpCam.position,target).normalize(),mobile * 8);
+  tmpCam.lookAt(target);
+  tmpCam.updateProjectionMatrix();
+  tmpCam.updateMatrixWorld(true);
+  // Set the lettering once in world space; the approach camera moves past it.
+  const distance = 50;
+  const height = Math.tan(THREE.MathUtils.degToRad(tmpCam.fov/2)) * distance;
+  const width = height * tmpCam.aspect;
+  const scale = width * 2 * (mobile > .25 ? .84 : .69) / WORD.ink.w;
+  const baseline = new THREE.Vector3(-WORD.ink.cx*scale,-height*(mobile > .25 ? .63 : .66),-distance);
+  WORD.group.scale.setScalar(scale);
+  WORD.group.quaternion.copy(tmpCam.quaternion);
+  WORD.group.position.copy(tmpCam.localToWorld(baseline));
 }
 
 /* =================================================== 11 · page wiring */
@@ -870,6 +869,8 @@ function wireCursor() {
   if (COARSE) { dot.style.display = 'none'; return; }
   let x = vpW() / 2, y = vpH() / 2, tx2 = x, ty = y;
   addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    dot.classList.add('cursor-engaged');
     tx2 = e.clientX; ty = e.clientY;
     RIG.tmx = (e.clientX / vpW()) * 2 - 1;
     RIG.tmy = -((e.clientY / vpH()) * 2 - 1);
@@ -886,7 +887,7 @@ function wireCursor() {
     dot.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
     if (Math.abs(x - tx2) + Math.abs(y - ty) > .4) cursorFrame = requestAnimationFrame(tick);
   }
-  addEventListener('pointermove', () => { if (!cursorFrame) cursorFrame = requestAnimationFrame(tick); }, { passive:true });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !cursorFrame) cursorFrame = requestAnimationFrame(tick); }, { passive:true });
   addEventListener('pagehide', () => cancelAnimationFrame(cursorFrame));
 }
 
@@ -905,10 +906,9 @@ function makeGrain() {
 const CARDS = [];
 function buildCards() {
   const defs = [
-    { p: [-2, 9.8, -12], t: [0, 10.4, -31], fov: 40 },
-    { p: [3, 10, -12], t: [3, 10.3, -30], fov: 40 },
-    { p: [-4, 10.3, -13], t: [-4, 10.5, -31], fov: 40 },
-    { p: [0, 6.2, 7], t: [0, 12, -31], fov: 32 }
+    { p: [27, 18, 53], t: [0, 23, -31], fov: 40 },
+    { p: [-5, 8.77, -26.8], t: [2.4, 8.48, -40], fov: 59 },
+    { p: [-5.2, 2.4, -27], t: [2.2, 2.05, -39], fov: 59 }
   ];
   $$('[data-view]').forEach(el => {
     const d = defs[+el.dataset.view]; if (!d) return;
@@ -952,7 +952,7 @@ function clearRegion(rt) {
   }
 }
 function cardBuffer(C, w, h) {
-  const pr = Math.min(renderer.getPixelRatio(), 2);
+  const pr = Math.min(renderer.getPixelRatio(), 1.25);
   const W = Math.max(8, Math.round(w * pr)), H = Math.max(8, Math.round(h * pr));
   if (C.rt && C.rt.width === W && C.rt.height === H) return C.rt;
   if (C.rt) C.rt.dispose();
@@ -999,6 +999,7 @@ function renderCards(rt) {
     const C = CARDS[i], r = C.el.getBoundingClientRect();
     if (r.bottom < -40 || r.top > vpH() + 40 || r.width < 4) continue;
     if (cardAlpha(C.el) < .995) continue;
+    if (!C.el.hasAttribute('data-live-preview')) C.el.setAttribute('data-live-preview','');
     /* a card carrying cloth has no background left of its own, so the blit
        would show through the fabric's rounded corners and past its edges */
     if (C.el.classList.contains('on-cloth')) continue;
@@ -1076,9 +1077,19 @@ function updateWorld(dt) {
   WORLD.floorLights.forEach((materials, index) => {
     const proximity = 1 - smooth(.15, 1.03, Math.abs(floorPosition - index));
     const wake = Math.max(.13, proximity);
-    const flicker = 1 + .026 * Math.sin(clock * 3.15 + index * 1.27) + .017 * Math.sin(clock * 6 + index);
+    const flicker = 1 + .034 * Math.sin(clock * 2.25 + index * 1.27) + .016 * Math.sin(clock * 5.7 + index);
     materials.forEach(material => { material.emissiveIntensity = (.19 + wake * 1.16) * flicker; });
+    const motion = WORLD.floorMotion[index];
+    motion.panel.material.opacity = .78 + proximity * (.20 + .02*Math.sin(clock*2.4+index));
+    motion.tablet.position.y = motion.tabletY + proximity*(.015+.014*Math.sin(clock*.81+index));
+    motion.tablet.rotation.z = proximity*.09*Math.sin(clock*.64+index);
+    const phase = Math.floor(clock*(LOW?.55:1.15));
+    if (proximity>.45 && phase!==motion.phase) {
+      motion.draw(phase);
+      motion.phase = phase;
+    }
   });
+  WORLD.towerSign.material.opacity = .93 + .05*Math.sin(clock*1.1) + .012*Math.sin(clock*6);
   const arrived = Math.min(SECS.length - 1, Math.floor(RIG.smooth + .12));
   for (let i = activeReveal + 1; i <= arrived; i++) SECS[i].classList.add('floor-arrived');
   activeReveal = Math.max(activeReveal, arrived);
@@ -1089,15 +1100,16 @@ function updateWorld(dt) {
     h.quaternion.copy(camera.quaternion);
   });
 
-  /* the type rises, then dissolves as the camera enters the building */
   if (WORD.group) {
-    const near = smooth(0.02, 0.92, RIG.smooth);
-    WORD.glyphs.forEach((g, i) => {
-      const st = clamp((WORD.reveal - i * .075) / .62, 0, 1);
-      const e = easeOut(st);
-      g.position.y = g.userData.baseY - (1 - e) * (WORD.ink.asc * 1.15);
-      g.material.opacity = e * (1 - near * .96);
-      g.visible = g.material.opacity > .004;
+    const exit = smooth(.055,.48,RIG.smooth);
+    WORD.glyphs.forEach((glyph,index) => {
+      const enter = easeOut(clamp((WORD.reveal - index*.086)/.54,0,1));
+      glyph.position.y = glyph.userData.baseY - (1-enter)*WORD.ink.asc*.40 + exit*(12+index*4);
+      glyph.position.z = -exit*(55+index*11);
+      glyph.rotation.y = (index-3) * exit * .034;
+      glyph.material.opacity = enter*(1-exit);
+      glyph.userData.depth.material.opacity = glyph.material.opacity*.75;
+      glyph.visible = glyph.material.opacity>.004;
     });
   }
   updateWisps(dt);
@@ -1141,7 +1153,7 @@ function frame(now) {
   if (INTRO.t0) {
     const el = (now - INTRO.t0) / 1000;
     RIG.intro = sat(el / 2.4);
-    WORD.reveal = Math.min(1.2, el / 1.5);
+    WORD.reveal = Math.min(1.2, .12 + el / 1.05);
   }
 
   applyCamera();
@@ -1149,7 +1161,8 @@ function frame(now) {
   render();
   if (!revealed) {
     revealed = true;
-    document.body.classList.add('scene-rendered');
+    document.body.classList.add('scene-rendered', 'wordmark-live');
+    document.dispatchEvent(new Event('revoltz-rendered'));
     preEl.classList.add('done');
     clearTimeout(watchdog);
   }
@@ -1301,21 +1314,28 @@ function roomPanel(name, floor, accent) {
   const wash = ctx.createLinearGradient(0,0,512,256);
   wash.addColorStop(0,'#253b44');
   wash.addColorStop(1,'#101d25');
-  ctx.fillStyle = wash;
-  ctx.fillRect(0,0,512,256);
-  ctx.fillStyle = accent;
-  ctx.fillRect(28,35,65,3);
-  ctx.font = '600 20px system-ui,sans-serif';
-  ctx.fillText('REVOLTZ  /  ' + String(floor + 1).padStart(2,'0'),28,68);
-  ctx.fillStyle = '#f0f4e9';
-  ctx.font = '700 40px system-ui,sans-serif';
-  ctx.fillText(name,28,132,456);
-  ctx.fillStyle = accent;
-  for (let i=0; i<24; i++) {
-    ctx.globalAlpha = .14 + (i%5)*.10;
-    ctx.fillRect(28+i*19,211-(i%7)*3,12,2+(i%7)*3);
-  }
-  return tx(texture);
+  const map = tx(texture);
+  const draw = phase => {
+    ctx.fillStyle = wash;
+    ctx.fillRect(0,0,512,256);
+    ctx.fillStyle = accent;
+    ctx.fillRect(28,35,65,3);
+    ctx.font = '600 20px system-ui,sans-serif';
+    ctx.fillText('REVOLTZ  /  ' + String(floor + 1).padStart(2,'0'),28,68);
+    ctx.fillStyle = '#f0f4e9';
+    ctx.font = '700 40px system-ui,sans-serif';
+    ctx.fillText(name,28,132,456);
+    ctx.fillStyle = accent;
+    for (let i=0; i<24; i++) {
+      const height = 3 + Math.round((1+Math.sin(i*1.42+phase*.51))*9);
+      ctx.globalAlpha = .22 + (i%5)*.12;
+      ctx.fillRect(28+i*19,214-height,12,height);
+    }
+    ctx.globalAlpha = 1;
+    map.needsUpdate = true;
+  };
+  draw(0);
+  return {map, draw};
 }
 
 function buildCityBuilding() {
@@ -1323,6 +1343,7 @@ function buildCityBuilding() {
   tower.name = 'Revoltz tower';
   WORLD.building = tower;
   WORLD.floorLights = [];
+  WORLD.floorMotion = [];
   scene.add(tower);
   const frame = boxBatches(tower);
   const steel = cityMat(0x445d65,.34,.63);
@@ -1386,6 +1407,7 @@ function buildCityBuilding() {
   frame.add(new THREE.MeshBasicMaterial({color:0x101f26}),13.3,2.28,.28,0,totalHeight-1.52,front+.36);
   const sign = cityText('REVOLTZ', 13.0, 2.9, '#d2f89b', 169);
   sign.position.set(0,totalHeight-1.49,front+.515);
+  WORLD.towerSign = sign;
   tower.add(sign);
   frame.finish();
 }
@@ -1470,10 +1492,14 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   }
   boxes.add(wood,1.95,.115,.76,loungeX+.21,y+.49,loungeZ+2.03);
   boxes.add(steel,.70,.36,.49,loungeX+.21,y+.25,loungeZ+2.03);
-  boxes.add(screen,.48,.038,.31,loungeX+.37,y+.57,loungeZ+2.02);
+  const tablet = new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.31),screen);
+  tablet.position.set(loungeX+.37,y+.56,loungeZ+2.02);
+  room.add(tablet);
   boxes.add(warm,.15,.22,.15,loungeX-.40,y+.66,loungeZ+2.09);
+  const art = roomPanel(FLOOR_NAMES[index],index,palette[index]);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(7.9,3.65),
-    new THREE.MeshBasicMaterial({map:roomPanel(FLOOR_NAMES[index],index,palette[index]),toneMapped:false}));
+    new THREE.MeshBasicMaterial({map:art.map,toneMapped:false,transparent:true}));
+  WORLD.floorMotion.push({panel,tablet,draw:art.draw,phase:-1,tabletY:tablet.position.y});
   panel.position.set(.8,y+2.76,rear+.43);
   room.add(panel);
   boxes.add(warm,7.9,.045,.13,.8,y+4.68,rear+.42);
@@ -1521,14 +1547,17 @@ const JOBS = [
   ['Setting reflections', () => buildFacadeEnvironment()],
   ['Raising Revoltz', () => buildCityBuilding()],
   ['Entering the building', () => buildWalkInFigure()],
-  ['Filling the air', () => { if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
+  ['Filling the air', () => { buildWordmark(); if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
   ['Finishing the frame', () => {
-    initPost(); measure();
+    initPost();
+    if (desktopEffects) buildCards();
+    measure();
     if (WANT_SHADOW && WORLD.key) { WORLD.key.shadow.autoUpdate = false; WORLD.key.shadow.needsUpdate = true; }
   }]
 ];
 
 let revealed = false, failed = false, watchdog = 0;
+const desktopEffects = !REDUCE && matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)').matches;
 function boot() {
   // A stalled font promise, scene job, or first frame must never hold the page hostage.
   watchdog = window.__revoltzLoaderTimeout;
@@ -1536,11 +1565,23 @@ function boot() {
   try {
     if (REDUCE) { measure(); wireNav(); fallback(new Error('Reduced motion')); return; }
     wireReveals(); wireForegroundStages(); wireNav();
-    addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch') return;
-      RIG.tmx = event.clientX / vpW() * 2 - 1;
-      RIG.tmy = 1 - event.clientY / vpH() * 2;
-    }, { passive: true });
+    if (desktopEffects) {
+      wireCursor();
+      makeGrain();
+      $$('.opening-scroll,.sales-button,.fin .cta').forEach(link => {
+        link.addEventListener('pointermove',event => {
+          const bounds = link.getBoundingClientRect();
+          const x = (event.clientX-bounds.left)/bounds.width-.5;
+          const y = (event.clientY-bounds.top)/bounds.height-.5;
+          link.style.setProperty('--mag-x',clamp(x*10,-5,5)+'px');
+          link.style.setProperty('--mag-y',clamp(y*10,-5,5)+'px');
+        });
+        link.addEventListener('pointerleave',() => {
+          link.style.removeProperty('--mag-x');
+          link.style.removeProperty('--mag-y');
+        });
+      });
+    }
     let i = 0;
     const step = () => {
       if (failed) return;
@@ -1570,7 +1611,8 @@ function fallback(err) {
   console.error('[revoltz] showing static chapter posters', err);
   document.documentElement.classList.add('no-webgl');
   document.body.classList.add('no-webgl');
-  document.body.classList.remove('scene-active', 'scene-rendered');
+  document.body.classList.remove('scene-active', 'scene-rendered', 'wordmark-live');
+  document.dispatchEvent(new Event('revoltz-static'));
   preEl.classList.add('done');
   $$('[data-rv], .mask-line').forEach(e => e.classList.add('rv-in'));
   window.__revoltz = { fallback: true, error: String(err && err.message || err) };
@@ -1606,6 +1648,7 @@ function start() {
   tPrev = performance.now();
   INTRO.t0 = shot === null ? tPrev : 0;
   RIG.intro = shot === null ? 0 : 1;
+  WORD.reveal = shot === null ? .12 : 1.2;
   queue();
   window.__revoltz = { RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
 }
