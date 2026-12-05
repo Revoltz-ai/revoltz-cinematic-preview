@@ -847,6 +847,58 @@ body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;tran
   .page [data-rv]{opacity:1;transform:none}
   #pre{display:none}
 }
+
+/* The fixed scene occupies the open side of each floor; the copy remains in document flow. */
+.floor-panel{display:contents}
+body.scene-active .page section.sec[data-cam]{
+  display:flex;align-items:center;justify-content:flex-end;
+  min-height:100svh;padding:clamp(64px,12svh,120px) var(--pad);
+  background:transparent;
+}
+.scene-active .page section[data-cam]>.story-panel,
+.scene-active .page section[data-cam]>.floor-panel,
+.scene-active .page .walkin-inner{
+  display:block;width:min(49%,730px);padding:clamp(20px,3vw,42px);
+  border:1px solid #55716d;border-radius:14px;
+  background:linear-gradient(145deg,#13242bf2,#0b151bf0);box-shadow:0 18px 50px #03070ba0;
+}
+.scene-active .page .portfolio-head{display:block;margin-bottom:18px}
+.scene-active .page .portfolio-head h2{max-width:unset;font-size:clamp(2rem,4vw,3.6rem)}
+.scene-active .page .portfolio-head p{margin-top:12px;max-width:55ch}
+.scene-active .page .portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scene-active .page .portfolio-item{min-height:180px;padding:14px;transform:none}
+.scene-active .page .portfolio-item p{font-size:.875rem;color:#c7d0ca}
+.scene-active .page .portfolio-item-top{flex-wrap:wrap;gap:4px 8px;color:#c7d0ca}
+.scene-active .page .fin .eyebrow{margin-bottom:12px}
+.scene-active .page .fin h2{font-size:clamp(2.2rem,5vw,4rem);margin-bottom:22px}
+.scene-active .page .pricing-scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scene-active .page .fin .cta{margin:18px 0 0}
+.scene-active .page .walkin-copy{padding:0;margin-bottom:18px}
+.scene-active .page .walkin h2{font-size:clamp(2.3rem,6vw,4.8rem)}
+.scene-active .page .front-desk{padding:clamp(14px,2vw,24px);background:#0e1a21}
+.scene-active .page .foot{background:#081218e8}
+.scene-active .page .city-foreground{display:none}
+.scene-active .page section.sec[data-cam]:not(.floor-arrived):not(:focus-within)>:is(.story-panel,.floor-panel,.walkin-inner){
+  opacity:0;transform:translateY(20px)
+}
+.scene-active .page section.sec[data-cam]>:is(.story-panel,.floor-panel,.walkin-inner){
+  transition:opacity .65s ease,transform .65s var(--ease-out)
+}
+@media(max-width:820px){
+  body.scene-active .page section.sec[data-cam]{
+    min-height:100svh;padding:clamp(170px,38svh,340px) var(--pad) 64px;align-items:flex-start
+  }
+  .scene-active .page section[data-cam]>.story-panel,
+  .scene-active .page section[data-cam]>.floor-panel,
+  .scene-active .page .walkin-inner{width:100%}
+}
+@media(max-width:440px){
+  .scene-active .page .portfolio-grid,.scene-active .page .pricing-scene{grid-template-columns:1fr}
+  .scene-active .page .portfolio-item{min-height:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-active .page section.sec[data-cam]>:is(.story-panel,.floor-panel,.walkin-inner){opacity:1;transform:none;transition:none}
+}
 </style>
 <noscript><style>
   #pre,#gl,#grain,.nav-burger,.peek-play{display:none!important}
@@ -936,6 +988,7 @@ body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;tran
 
 <!-- ============================================================ portfolio -->
 <section class="sec portfolio-sec" id="portfolio" data-cam="4">
+  <div class="floor-panel">
   <div class="sec-head" data-rv="fade"><span class="k"><b>01A</b> — Portfolio</span><span class="rule"></span><span class="k">REAL WORK / HONEST LABELS</span></div>
   <div class="portfolio-head"><h2 class="display h-sec" data-rv="up">Things we have put in the world.</h2><p class="body-lg" data-rv="up">A small, honest showcase of work that is live, in demo, or this site itself. No invented case studies.</p></div>
   <div class="portfolio-grid">
@@ -943,6 +996,7 @@ body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;tran
     <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>02 / DineTap</span><span class="status">DEMO</span></div><h3>Cafe Chaska</h3><p>DineTap demo menu</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&amp;table=T01" target="_blank" rel="noopener" data-cursor>Open demo <span>↗</span></a></article>
     <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>03 / ClinicTap</span><span class="status">DEMO</span></div><h3>ClinicTap</h3><p>Clinic appointment booking demo for a clearer day at the clinic.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open demo <span>↗</span></a></article>
     <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>04 / Revoltz</span><span class="status">WORK SAMPLE</span></div><h3>This site</h3><p>The Revoltz site itself: a live work sample for independent businesses in India.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open site <span>↗</span></a></article>
+  </div>
   </div>
 </section>
 
@@ -956,6 +1010,7 @@ body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;tran
 <section class="sec fin" id="eternity" data-cam="5">
   <!-- foreground: the closing horizon: hill, ruins, grass, and the last branch -->
   <div class="fg city-foreground" data-fg="eternity" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
+  <div class="floor-panel">
   <div class="eyebrow" data-rv="fade">Chapter 04 — Pricing &amp; contact</div>
   <h2 class="display" data-rv="up">Make your next move.</h2>
   <div class="pricing-scene" data-rv="up">
@@ -964,6 +1019,7 @@ body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;tran
   </div>
   <!-- TODO: Verify whether the introductory setup discount is still available. -->
   <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><i></i><span>Talk on WhatsApp</span><span>↗</span></a>
+  </div>
 </section>
 
 <!-- Final chapter: the visitor arrives at the building's front desk. -->
