@@ -899,6 +899,86 @@ body.scene-active .page section.sec[data-cam]{
 @media(prefers-reduced-motion:reduce){
   .scene-active .page section.sec[data-cam]>:is(.story-panel,.floor-panel,.walkin-inner){opacity:1;transform:none;transition:none}
 }
+
+/* The loader overlays the first-paint poster and never captures input. */
+#pre{inset:0;width:auto;height:auto;display:grid;place-items:center;background:#07101838;z-index:3}
+#pre .pre-in{width:min(220px,65vw);padding:28px 25px;border:1px solid #75978480;border-radius:14px;background:#08131eeb}
+.loader-emblem{display:block;width:44px;height:44px;margin:0 auto 13px;color:#c4f078}
+#pre .pre-label{color:#deeadf;line-height:1.2;letter-spacing:.31em;margin-bottom:16px}
+#pre .pre-track{position:relative;height:2px;background:#66806b}
+#pre.done{transition:none}
+.wordmark-live #opening-title{opacity:0}
+.opening-scroll .cta-arrow{rotate:135deg}
+#grain,#cursor{display:none}
+@media (min-width:821px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .scene-rendered #grain,.scene-rendered #cursor.cursor-engaged{display:block}
+  #grain{opacity:.038}
+  .page .nav-link{display:grid;min-width:max-content;justify-items:center;align-items:center}
+  .page .nav-link span,.page .nav-link .alt{position:static;grid-area:1/1;display:block;transition:transform .42s var(--ease-out),opacity .3s}
+  .page .nav-link .alt{font-size:.8em;letter-spacing:.17em;opacity:0;transform:translateY(115%)!important}
+  .page .nav-link:is(:hover,:focus-visible) span:first-child{opacity:0;transform:translateY(-115%)!important}
+  .page .nav-link:is(:hover,:focus-visible) .alt{opacity:1;transform:none!important}
+}
+/* Shared CTA treatment. Contact fields and the submit button retain their existing rules. */
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a){
+  --mag-x:0px;--mag-y:0px;position:relative;isolation:isolate;overflow:hidden;
+  min-height:44px;display:inline-flex;align-items:center;gap:9px;
+  translate:var(--mag-x) var(--mag-y);transition:translate .23s var(--ease-out),box-shadow .25s,background-color .25s;
+}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(108deg,transparent 25%,#e6ffb22c 48%,transparent 74%);
+  transform:translateX(-110%);transition:transform .62s var(--ease-out)
+}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover::after{transform:translateX(110%)}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover{box-shadow:0 0 18px #c4f07824}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):active{translate:var(--mag-x) calc(var(--mag-y) + 1px)}
+.cta-arrow{flex:none;transition:transform .3s var(--ease-out)}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover .cta-arrow{transform:translate(2px,-2px)}
+.opening-scroll,.story-services .arrowlink,.showcase a{padding-inline:10px;border-radius:6px}
+#ambience-toggle{
+  position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:57;width:44px;height:44px;padding:0;border:1px solid #658178;border-radius:50%;
+  color:#deeadf;background:#08151eee;place-items:center;cursor:pointer
+}
+#ambience-toggle:not([hidden]){display:grid}
+#ambience-toggle .sound-off,#ambience-toggle[aria-pressed="true"] .sound-waves{display:none}
+#ambience-toggle[aria-pressed="true"] .sound-off{display:block}
+.no-webgl #ambience-toggle{display:none}
+.portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:none;border:0}
+.scene-active .page #portfolio>.floor-panel{width:min(62%,900px);background:none;border:0;box-shadow:none;padding:0}
+.scene-active .page #portfolio :is(.sec-head,.portfolio-head){background:#0a1720f2;border-radius:8px;padding:12px 16px}
+.portfolio-grid .showcase,.scene-active .page .portfolio-grid .showcase{
+  min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;
+  transform:none;background:transparent;border:1px solid #55716d;border-radius:9px;overflow:hidden;
+}
+.showcase-frame{
+  position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 56% 35%,#39545a,#0c1a24 72%)
+}
+.showcase-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#b2dacf23,transparent 40%,#0b162690);pointer-events:none}
+.showcase-silhouette{position:relative;width:36%;height:73%;border:1px solid #9abfb3;background:repeating-linear-gradient(0deg,#203845 0 9%,#9fc8b15c 10% 12%)}
+.showcase-dinetap .showcase-silhouette{border-radius:8px;width:36%;height:76%;box-shadow:0 0 0 3px #21393a;background:repeating-linear-gradient(0deg,#183a32 0 16%,#c9e9a77a 17% 21%)}
+.showcase-clinic .showcase-silhouette{width:67%;height:49%;border-radius:4px;background:repeating-linear-gradient(90deg,#20414c 0 13%,#547b8578 14% 16%)}
+.showcase-content{flex:1;padding:14px;background:#101e25f8}
+.showcase-content .status{color:#c4f078;font-size:.7rem;font-weight:700;letter-spacing:.07em}
+.showcase-content h3{margin:7px 0 0}
+.showcase-content p{font-size:.9rem}
+.showcase a{margin:9px -5px 0}
+.scene-rendered .showcase-frame[data-live-preview]{background:none}
+.scene-rendered .showcase-frame[data-live-preview] .showcase-silhouette{display:none}
+@media(max-width:900px){
+  .scene-active .page #portfolio>.floor-panel{width:100%}
+}
+@media(max-width:620px){
+  .portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:1fr}
+  .showcase-frame{aspect-ratio:16/8}
+}
+@media(prefers-reduced-motion:reduce){
+  #pre,#ambience-toggle{display:none!important}
+  :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a),.cta-arrow{translate:none;transform:none;transition:none}
+  :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{display:none}
+}
 </style>
 <noscript><style>
   #pre,#gl,#grain,.nav-burger,.peek-play{display:none!important}
@@ -919,6 +999,11 @@ body.scene-active .page section.sec[data-cam]{
       data-layout-curriculum="b" data-layout-closing="b" data-layout-footer="b">
 
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div class="cur-dot" id="cursor" aria-hidden="true"></div>
+<button type="button" id="ambience-toggle" aria-label="Mute ambience" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-waves" d="M16 9c1.4 1.5 1.4 4.5 0 6m2-8c2.8 2.4 2.8 7.6 0 10"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg>
+</button>
 
 <!-- ============================================================ preloader -->
 
@@ -933,9 +1018,15 @@ body.scene-active .page section.sec[data-cam]{
   <div class="opening-overlay">
     <h1 id="opening-title">REVOLTZ</h1>
     <p>Independent software, built in India.</p>
-    <a class="opening-scroll" href="#what-we-do">Scroll to explore <span aria-hidden="true">↓</span></a>
+    <a class="opening-scroll" href="#what-we-do">Scroll to explore <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
-  <div id="pre" aria-hidden="true"><span class="pre-track"><i id="pre-fill"></i></span></div>
+  <div id="pre" aria-hidden="true">
+    <div class="pre-in">
+      <svg class="loader-emblem" viewBox="0 0 48 48" fill="none"><path d="M24 4 44 15v18L24 44 4 33V15z" stroke="currentColor"/><path d="M15 34V14h13l6 5v5l-7 4 8 7M15 27h12" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="pre-label">REVOLTZ</div>
+      <span class="pre-track"><i id="pre-fill"></i></span>
+    </div>
+  </div>
 </section>
 
 <header class="nav" id="nav">
@@ -943,11 +1034,11 @@ body.scene-active .page section.sec[data-cam]{
     <span class="brand-tx"><b>REVOLTZ</b><i>SOFTWARE / WEBSITES / INDIA</i></span>
   </a>
   <nav class="nav-links" id="navlinks">
-    <a class="nav-link" href="#gate" data-cursor><span>DineTap</span><span class="alt">EXPLORE</span></a>
-    <a class="nav-link" href="#portfolio" data-cursor><span>Work</span><span class="alt">PORTFOLIO</span></a>
-    <a class="nav-link" href="#faq"><span>FAQ</span><span class="alt">ANSWERS</span></a>
-    <a class="nav-link" href="#walkin"><span>Contact</span><span class="alt">TALK</span></a>
-    <a class="nav-link" href="#eternity" data-cursor><span>Pricing</span><span class="alt">EXPLORE</span></a>
+    <a class="nav-link" href="#gate" data-cursor><span>DineTap</span><span class="alt" aria-hidden="true">EXPLORE</span></a>
+    <a class="nav-link" href="#portfolio" data-cursor><span>Work</span><span class="alt" aria-hidden="true">PORTFOLIO</span></a>
+    <a class="nav-link" href="#faq"><span>FAQ</span><span class="alt" aria-hidden="true">ANSWERS</span></a>
+    <a class="nav-link" href="#walkin"><span>Contact</span><span class="alt" aria-hidden="true">TALK</span></a>
+    <a class="nav-link" href="#eternity" data-cursor><span>Pricing</span><span class="alt" aria-hidden="true">EXPLORE</span></a>
   </nav>
   <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>
 </header>
@@ -958,7 +1049,7 @@ body.scene-active .page section.sec[data-cam]{
     <h2 id="story-title" class="display h-sec" data-rv="up">We build our own AI software. Then we build yours.</h2>
     <p class="story-lead" data-rv="up">Independent software and websites for Indian cafes, clinics and local businesses.</p>
     <div class="story-services">
-      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Simpler appointment booking for clinics. ClinicTap is in early access; join the waitlist to hear when it is ready.</p><a class="arrowlink" data-wa href="https://wa.me/917709921427">Join the waitlist ↗</a></article>
+      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Simpler appointment booking for clinics. ClinicTap is in early access; join the waitlist to hear when it is ready.</p><a class="arrowlink" data-wa href="https://wa.me/917709921427">Join the waitlist <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
       <article id="lessons" data-rv="up"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary>Website design directions</summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></article>
     </div>
   </div>
@@ -971,7 +1062,7 @@ body.scene-active .page section.sec[data-cam]{
     <h2 id="dinetap-title" class="display h-sec" data-rv="up">QR menu + table ordering for Indian cafés</h2>
     <p class="offer-price" data-rv="up"><strong>₹999/month.</strong> Zero commission on orders.</p>
     <p class="story-lead" data-rv="up">Guests scan, browse and order from their phones. You stay in control of the menu and the service.</p>
-    <a class="sales-button" href="https://dinetap.revoltz.cc" target="_blank" rel="noopener" data-rv="up">Try the menu demo <span aria-hidden="true">↗</span></a>
+    <a class="sales-button" href="https://dinetap.revoltz.cc" target="_blank" rel="noopener" data-rv="up">Try the menu demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
 </section>
 
@@ -992,10 +1083,18 @@ body.scene-active .page section.sec[data-cam]{
   <div class="sec-head" data-rv="fade"><span class="k"><b>01A</b> — Portfolio</span><span class="rule"></span><span class="k">REAL WORK / HONEST LABELS</span></div>
   <div class="portfolio-head"><h2 class="display h-sec" data-rv="up">Things we have put in the world.</h2><p class="body-lg" data-rv="up">A small, honest showcase of work that is live, in demo, or this site itself. No invented case studies.</p></div>
   <div class="portfolio-grid">
-    <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>01 / DineTap</span><span class="status">LIVE TRIAL</span></div><h3>Chai Cafe Nandurbar</h3><p>DineTap QR menu</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&amp;table=T01" target="_blank" rel="noopener" data-cursor>Open menu <span>↗</span></a></article>
-    <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>02 / DineTap</span><span class="status">DEMO</span></div><h3>Cafe Chaska</h3><p>DineTap demo menu</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&amp;table=T01" target="_blank" rel="noopener" data-cursor>Open demo <span>↗</span></a></article>
-    <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>03 / ClinicTap</span><span class="status">DEMO</span></div><h3>ClinicTap</h3><p>Clinic appointment booking demo for a clearer day at the clinic.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open demo <span>↗</span></a></article>
-    <article class="portfolio-item" data-rv="up"><div class="portfolio-item-top"><span>04 / Revoltz</span><span class="status">WORK SAMPLE</span></div><h3>This site</h3><p>The Revoltz site itself: a live work sample for independent businesses in India.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open site <span>↗</span></a></article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="0">
+      <div class="showcase-frame showcase-site" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">WORK SAMPLE</span><h3>This site</h3><p>Cinematic 3D experience.</p></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="1">
+      <div class="showcase-frame showcase-dinetap" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">LIVE</span><h3>DineTap</h3><p>QR menu &amp; ordering.</p><a href="https://dinetap.revoltz.cc" target="_blank" rel="noopener" data-cursor>Open DineTap <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="2">
+      <div class="showcase-frame showcase-clinic" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">IN DEVELOPMENT</span><h3>ClinicTap</h3><p>Clinic appointment booking.</p></div>
+    </article>
   </div>
   </div>
 </section>
@@ -1018,7 +1117,7 @@ body.scene-active .page section.sec[data-cam]{
     <div><span>02 / AI AUTOMATION</span><strong>₹2,999</strong><small>setup</small><p>₹499/month</p></div>
   </div>
   <!-- TODO: Verify whether the introductory setup discount is still available. -->
-  <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><i></i><span>Talk on WhatsApp</span><span>↗</span></a>
+  <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><span>Talk on WhatsApp</span><svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
 </section>
 
@@ -1159,10 +1258,86 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   const fail = () => {
     document.documentElement.classList.add('no-webgl');
     document.getElementById('pre').classList.add('done');
+    document.dispatchEvent(new Event('revoltz-static'));
   };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('nogl') === '1') {
     fail();
     return;
+  }
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (Audio) {
+    const toggle = document.getElementById('ambience-toggle');
+    let context, gain, ready = false, muted = false, started = false, stopped = false;
+
+    function level(seconds) {
+      toggle.setAttribute('aria-pressed', String(muted));
+      if (!gain) return;
+      const now = context.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(muted ? 0 : .24, now + seconds);
+    }
+
+    function stopAmbience() {
+      if (stopped) return;
+      stopped = true;
+      toggle.hidden = true;
+      document.removeEventListener('click', activate, true);
+      if (context) context.close().catch(() => {});
+    }
+
+    async function startAmbience() {
+      if (!context || !ready || started || stopped) return;
+      started = true;
+      try {
+        const response = await fetch('revoltz-assets/ambience.mp3');
+        if (!response.ok) return stopAmbience();
+        const original = await context.decodeAudioData(await response.arrayBuffer());
+        if (stopped) return;
+        const overlap = Math.min(Math.floor(original.sampleRate * .075), Math.floor(original.length / 4));
+        const length = original.length - overlap;
+        const loop = context.createBuffer(original.numberOfChannels, length, original.sampleRate);
+        for (let ch = 0; ch < original.numberOfChannels; ch++) {
+          const samples = original.getChannelData(ch);
+          const joined = loop.getChannelData(ch);
+          joined.set(samples.subarray(0, length));
+          for (let i = 0; i < overlap; i++) {
+            const mix = i / overlap;
+            joined[i] = samples[length + i] * (1 - mix) + samples[i] * mix;
+          }
+        }
+        gain = context.createGain();
+        gain.gain.value = 0;
+        gain.connect(context.destination);
+        const source = context.createBufferSource();
+        source.buffer = loop;
+        source.loop = true;
+        source.connect(gain);
+        source.start();
+        level(1.5);
+      } catch {
+        stopAmbience();
+      }
+    }
+
+    function activate() {
+      if (stopped || context) return;
+      try {
+        context = new Audio();
+        context.resume().then(startAmbience, stopAmbience);
+      } catch {
+        stopAmbience();
+      }
+    }
+    document.addEventListener('click', activate, { capture: true, once: true });
+    toggle.addEventListener('click', () => { muted = !muted; level(.25); });
+    document.addEventListener('revoltz-rendered', () => {
+      if (stopped) return;
+      ready = true;
+      toggle.hidden = false;
+      startAmbience();
+    }, { once: true });
+    document.addEventListener('revoltz-static', stopAmbience, { once: true });
   }
   // Leave a full rendering opportunity for the poster and opening copy.
   requestAnimationFrame(() => requestAnimationFrame(() => {
