@@ -5,4 +5,1457 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Revoltz — Software we build. Websites we make.</title>
-<meta name="description" content="Revoltz builds QR ordering, clinic booking, websites and practical AI automation for Indian businesses, helping customers reach you and e
+<meta name="description" content="Revoltz builds QR ordering, clinic booking, websites and practical AI automation for Indian businesses, helping customers reach you and everyday work run smoother.">
+<link rel="canonical" href="https://revoltz-ai.github.io/Revoltz/">
+<meta property="og:title" content="Revoltz — Software and websites for Indian businesses">
+<meta property="og:description" content="QR ordering for cafes, simpler clinic booking, websites and practical AI automation. Built in India to help customers reach you and work run smoother.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://revoltz-ai.github.io/Revoltz/">
+<meta property="og:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="REVOLTZ over its illuminated city headquarters at night">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Revoltz — Software and websites for Indian businesses">
+<meta name="twitter:description" content="QR ordering for cafes, simpler clinic booking, websites and practical AI automation. Built in India to help customers reach you and work run smoother.">
+<meta name="twitter:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23c4f078'/%3E%3Crect x='4' y='8' width='24' height='2.6' fill='%23dfe7e0'/%3E%3Crect x='7' y='13' width='18' height='2' fill='%23dfe7e0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="revoltz-assets/fonts.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="revoltz-assets/lenis.css">
+<style>
+/* ============================================================= tokens */
+:root{
+  --ink:#05070a;          /* page black */
+  --ink-2:#0a0e12;        /* raised black */
+  --bone:#dfe7e0;         /* the pale sage white of the wordmark */
+  --bone-dim:#aab4ad;
+  --muted:#78837c;
+  --line:rgba(223,231,224,.13);
+  --line-soft:rgba(223,231,224,.07);
+  --vermilion:#c4f078;
+  --ember:#a7ca70;
+  --gold:#c9a24a;
+  --pad:clamp(20px, 3.4vw, 56px);
+  --nav-h:84px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{ -webkit-text-size-adjust:100%; scroll-behavior:auto; }
+body{
+  margin:0; background:var(--ink); color:var(--bone);
+  font-family:'Onest',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+  font-weight:300; font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+body.is-locked{ overflow:hidden; height:100vh; }
+::selection{ background:var(--vermilion); color:#fff; }
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid #c4f078;outline-offset:5px;background-color:rgba(196,240,120,.14);}
+
+/* ============================================================= layers */
+#gl{
+  position:fixed; inset:0; width:100%; height:100%;
+  display:block; z-index:0; background:#05070a;
+}
+#grain{
+  position:fixed; inset:-1px; z-index:60; pointer-events:none;
+  opacity:.055; mix-blend-mode:overlay;
+  background-repeat:repeat; background-size:180px 180px;
+}
+#vignette{
+  position:fixed; inset:0; z-index:55; pointer-events:none;
+  background:radial-gradient(125% 95% at 50% 42%, transparent 40%, rgba(2,4,6,.55) 100%);
+}
+.page{ position:relative; z-index:10; }
+
+/* ============================================================= type */
+.eyebrow{
+  font-size:12px; font-weight:500; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--bone-dim); text-shadow:0 1px 16px rgba(3,6,8,.9);
+}
+.jp{ font-family:'NotoJP','Onest',sans-serif; font-weight:400; }
+h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
+.display{
+  text-transform:uppercase; line-height:1.055; letter-spacing:-.012em;
+  font-weight:400; text-shadow:0 2px 34px rgba(3,6,8,.72);
+}
+.h-hero{ font-size:clamp(26px,3.05vw,46px); }
+.h-sec{ font-size:clamp(30px,4.0vw,60px); }
+.body-lg{ font-size:clamp(14px,1.02vw,17px); line-height:1.72; color:#b4bfb7; font-weight:300; text-shadow:0 1px 20px rgba(3,6,8,.88); }
+.body{ font-size:14px; line-height:1.68; color:#9aa5a0; font-weight:300; text-shadow:0 1px 18px rgba(3,6,8,.85); }
+.num{ font-size:clamp(26px,2.5vw,36px); font-weight:300; letter-spacing:-.02em; color:var(--bone); font-variant-numeric:tabular-nums; }
+
+/* ============================================================= reveal */
+[data-rv]{ opacity:0; }
+[data-rv="up"]{ transform:translate3d(0,26px,0); }
+[data-rv="fade"]{ transform:none; }
+[data-rv].rv-in{ opacity:1; transform:none;
+  transition:opacity .9s var(--ease-out), transform 1.05s var(--ease-out); }
+.mask-line{ display:block; overflow:hidden; }
+.mask-line:not(.word-reveal) > span{ display:block; transform:translate3d(0,110%,0); }
+.rv-in .mask-line:not(.word-reveal) > span, .mask-line:not(.word-reveal).rv-in > span{ transform:none; }
+.mask-line:not(.word-reveal) > span{ transition:transform 1.05s var(--ease-out); }
+.word-mask{ display:inline-block; overflow:hidden; vertical-align:top; }
+.word{
+  display:inline-block; opacity:0; transform:translate3d(0,112%,0); will-change:transform,opacity;
+  transition:transform .82s var(--ease-out), opacity .5s var(--ease-out);
+  transition-delay:var(--word-delay,0ms);
+}
+.word-reveal.rv-in .word{ opacity:1; transform:none; }
+
+/* ============================================================= preloader */
+#pre{
+  position:fixed; inset:0; z-index:100; background:#05070a;
+  display:flex; align-items:center; justify-content:center;
+  transition:opacity .8s var(--ease), visibility .8s;
+}
+#pre.done{ opacity:0; visibility:hidden; pointer-events:none; }
+.pre-in{ width:min(420px,74vw); text-align:center; }
+.pre-mark{ margin:0 auto 26px; width:44px; height:44px; opacity:.9; }
+.pre-mark svg{ width:100%; height:100%; display:block; }
+.pre-label{ font-size:12px; letter-spacing:.5em; color:var(--bone-dim); margin-bottom:20px; }
+.pre-bar{ position:relative; height:1px; background:rgba(223,231,224,.14); overflow:hidden; }
+.pre-bar i{ position:absolute; inset:0 100% 0 0; background:var(--bone); transition:right .35s linear; }
+.pre-meta{ display:flex; justify-content:space-between; margin-top:12px;
+  font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.pre-meta b{ font-weight:500; color:var(--bone-dim); font-variant-numeric:tabular-nums; }
+
+/* ============================================================= nav */
+.nav{
+  /* Width comes from --vw, not from right:0. A fixed element resolves its
+     inset against the initial containing block, and the page's own horizontal
+     overflow makes that block wider than the screen — 437 against a 390 phone,
+     860 against a 768 tablet — which carried the burger off the right edge.
+     --vw is the layout viewport, written on every resize. */
+  position:fixed; top:0; left:0; width:var(--vw, 100%); height:var(--nav-h); z-index:50;
+  display:flex; align-items:center; gap:24px; padding:0 var(--pad);
+  transition:transform .55s var(--ease);
+}
+/* The sticky wash sits on its own layer rather than on the bar. A
+   backdrop-filter promotes its element to the containing block for any
+   position:fixed descendant, and the bar holds the mobile menu sheet — put the
+   blur here and the sheet was measured against an 84px bar instead of the
+   frame, for as long as the blur took to fade. */
+.nav::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:rgba(5,7,10,.62);
+  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  opacity:0; transition:opacity .5s linear;
+}
+.nav.stuck::before{ opacity:1; }
+.nav::after{
+  content:''; position:absolute; left:var(--pad); right:var(--pad); bottom:0; height:1px;
+  background:var(--line-soft); opacity:0; transition:opacity .5s;
+}
+.nav.stuck::after{ opacity:1; }
+.nav.hide{ transform:translate3d(0,-101%,0); }
+.brand{ display:flex; align-items:center; gap:11px; flex:0 0 auto; }
+.brand svg{ width:34px; height:34px; display:block; }
+.brand-tx{ display:flex; flex-direction:column; line-height:1; gap:3px; }
+.brand-tx b{ font-size:12px; font-weight:500; letter-spacing:.26em; }
+.brand-tx i{ font-style:normal; font-size:11px; letter-spacing:.28em; color:var(--bone-dim); }
+.nav-links{ display:flex; gap:clamp(18px,2.6vw,46px); margin-left:auto; }
+.nav-link{
+  position:relative; font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--bone-dim); display:block; height:15px; line-height:15px; overflow:hidden;
+}
+.nav-link span{ display:block; height:15px; line-height:15px; transition:transform .55s var(--ease-out), color .3s; }
+.nav-link .alt{ position:absolute; inset:0; transform:translate3d(0,100%,0); color:var(--bone); letter-spacing:.32em; }
+.nav-link:hover span{ transform:translate3d(0,-100%,0); }
+.nav-link:hover .alt{ transform:none; }
+.nav-link.on{ color:var(--bone); }
+.nav-link.on::after{ content:''; position:absolute; left:0; bottom:0; width:100%; height:1px; background:var(--vermilion); }
+.nav-burger{ margin-left:clamp(18px,2.6vw,42px); width:26px; height:16px; position:relative; flex:0 0 auto; }
+.nav-burger i{ position:absolute; right:0; height:1.5px; background:var(--bone); transition:width .45s var(--ease-out), transform .45s var(--ease-out); }
+.nav-burger i:nth-child(1){ top:4px; width:26px; }
+.nav-burger i:nth-child(2){ top:11px; width:17px; }
+.nav-burger:hover i:nth-child(2){ width:26px; }
+.nav-burger:hover i:nth-child(1){ width:17px; }
+
+/* ============================================================= hero */
+.hero{ position:relative; min-height:100svh; padding:0 var(--pad); display:flex; flex-direction:column; }
+.hero::before{ content:''; position:absolute; left:0; right:0; top:0; height:46%; pointer-events:none;
+  background:linear-gradient(rgba(3,6,9,.72), rgba(3,6,9,.34) 46%, transparent); }
+.hero-top{ padding-top:calc(var(--nav-h) + clamp(12px,2.6vh,34px)); max-width:min(560px,46vw); position:relative; z-index:2; }
+.hero-top .eyebrow{ display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+.hero-top .eyebrow .dot{ width:5px; height:5px; border-radius:50%; background:var(--vermilion); box-shadow:0 0 10px var(--vermilion); }
+.hero h1{ margin-bottom:18px; }
+.hero-sub{ max-width:322px; text-shadow:0 1px 26px rgba(3,6,8,.95); }
+.hero-spacer{ flex:1 1 auto; min-height:clamp(140px,26vh,300px); }
+.hero-foot{ padding-bottom:clamp(22px,4.2vh,42px); position:relative; z-index:2; }
+.hero-cue{ display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-bottom:14px;
+  font-size:9px; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); }
+.hero-cue .track{ width:54px; height:1px; background:var(--line); position:relative; overflow:hidden; }
+.hero-cue .track i{ position:absolute; inset:0; background:var(--bone); transform-origin:left;
+  animation:cue 2.8s var(--ease-io) infinite; }
+.chapters{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(14px,2.4vw,40px);
+  border-top:1px solid var(--line-soft); padding-top:18px;
+}
+.chip{ display:flex; gap:14px; align-items:flex-start; }
+.chip .num{ line-height:1; flex:0 0 auto; transition:color .4s, transform .5s var(--ease-out); }
+.chip .tx{ min-width:0; padding-top:3px; }
+.chip b{ display:block; font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--bone-dim); margin-bottom:6px; transition:color .4s;
+  text-shadow:0 1px 16px rgba(3,6,8,.9); }
+.chip p{ margin:0; font-size:11px; line-height:1.5; color:#7d8781; max-width:22ch;
+  transition:color .4s; }
+.chip.on .num{ color:var(--ember); }
+.chip.on b{ color:var(--bone); }
+/* the floating chapter preview carried over the hero */
+.peek{
+  position:absolute; z-index:2; right:clamp(78px,11vw,190px); top:clamp(132px,25vh,238px);
+  width:clamp(150px,16vw,262px); display:block;
+  transition:transform .8s var(--ease-out);
+}
+.peek-fr{ display:block; aspect-ratio:16/10;
+  background:linear-gradient(180deg, rgba(3,6,9,.04) 24%, rgba(3,6,9,.48) 100%),
+    url('revoltz-assets/generated/city-hero.svg') center / cover no-repeat;
+  outline:1px solid rgba(223,231,224,.16); outline-offset:-1px;
+  box-shadow:0 34px 70px -30px rgba(0,0,0,.9); transition:outline-color .5s; }
+.peek:hover{ transform:translate3d(0,-5px,0); }
+.peek:hover .peek-fr{ outline-color:rgba(223,231,224,.42); }
+.peek-play{ position:absolute; top:0; right:0; left:0; bottom:auto; aspect-ratio:16/10;
+  display:grid; place-items:center; pointer-events:none; }
+.peek-play svg{ width:clamp(30px,3.2vw,46px); height:auto; filter:drop-shadow(0 2px 12px rgba(0,0,0,.7));
+  transition:transform .55s var(--ease-out); }
+.peek:hover .peek-play svg{ transform:scale(1.14); }
+.peek-cap{ display:flex; align-items:baseline; gap:9px; margin-top:9px; }
+.peek-cap b{ font-size:11px; font-weight:400; letter-spacing:.24em; color:var(--bone-dim); }
+.peek-cap i{ font-style:normal; font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+@media (max-width:820px){ .peek{ display:none; } }
+
+.hero-side{
+  position:absolute; z-index:2; right:var(--pad); top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:14px; pointer-events:none;
+}
+.hero-side .v{ writing-mode:vertical-rl; font-size:13px; letter-spacing:.62em; color:rgba(223,231,224,.5); }
+@keyframes cue{ 0%{transform:scaleX(0)} 42%{transform:scaleX(1)} 100%{transform:scaleX(1) translateX(100%)} }
+
+/* ============================================================= sections */
+.sec{ position:relative; padding:clamp(88px,15vh,190px) var(--pad); }
+.sec::before{
+  content:''; position:absolute; inset:-22% -4%; z-index:-1; pointer-events:none;
+  background:radial-gradient(110% 62% at 30% 50%, rgba(4,7,10,.88), rgba(4,7,10,.62) 42%, rgba(4,7,10,.18) 74%, rgba(4,7,10,0));
+  /* A chapter's scrim holds its copy off the city scene, and it
+     is inset -22% so its edges never land as a seam. That overshoot, plus the
+     section's top padding, means it was washing most of a screen of scene
+     above the chapter — the frame stayed masked long after the hero had let
+     go of it. The mask takes the top of it back off: nothing at the very top,
+     full strength by the time the chapter's own first line arrives. */
+  -webkit-mask-image:linear-gradient(transparent, #000 44%);
+          mask-image:linear-gradient(transparent, #000 44%);
+}
+#pathways::before{ background:radial-gradient(108% 64% at 50% 50%, rgba(4,7,10,.70), rgba(4,7,10,.44) 50%, rgba(4,7,10,0)); }
+#eternity::before{ background:radial-gradient(82% 58% at 50% 46%, rgba(4,7,10,.26), rgba(4,7,10,.66) 56%, rgba(4,7,10,.90) 82%, rgba(4,7,10,0)); }
+.foot::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(rgba(4,7,10,.55), rgba(4,7,10,.94) 40%, rgba(4,7,10,.98));
+}
+.sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:clamp(30px,5vh,66px); }
+.sec-head .k{ font-size:10px; font-weight:500; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
+.sec-head .k b{ color:var(--vermilion); font-weight:500; }
+.rule{ flex:1 1 auto; height:1px; background:var(--line-soft); }
+
+/* — chapter I: the gate */
+.gate-grid{ display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:clamp(28px,5vw,90px); align-items:start; }
+.gate-grid h2{ max-width:11ch; }
+.gate-copy{ padding-top:6px; }
+.gate-copy .lead{ font-size:clamp(15px,1.16vw,19px); line-height:1.66; color:#c2cdc5; text-shadow:0 1px 20px rgba(3,6,8,.9); }
+.gate-copy .lead + p{ margin-top:20px; }
+.arrowlink{ display:inline-flex; align-items:center; gap:12px; margin-top:34px;
+  font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--bone); }
+.arrowlink .ar{ width:34px; height:34px; border:1px solid var(--line); border-radius:50%;
+  display:grid; place-items:center; transition:background .45s var(--ease), border-color .45s, transform .5s var(--ease-out); }
+.arrowlink .ar svg{ width:13px; height:13px; transition:transform .5s var(--ease-out); }
+.arrowlink:hover .ar{ background:var(--bone); border-color:var(--bone); }
+.arrowlink:hover .ar svg{ transform:translate3d(2px,-2px,0); }
+.arrowlink:hover .ar svg path{ stroke:#05070a; }
+.gate-stats{ display:flex; gap:clamp(24px,4vw,62px); margin-top:clamp(46px,8vh,96px); border-top:1px solid var(--line-soft); padding-top:24px; }
+.gate-stats div b{ display:block; font-size:clamp(22px,2.1vw,32px); font-weight:300; letter-spacing:-.02em; }
+.gate-stats div span{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+
+/* — portfolio: a factual work index, kept light so the scene remains the visual lead */
+.portfolio-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.72fr);gap:clamp(24px,5vw,90px);align-items:end;margin-bottom:clamp(34px,6vh,72px)}
+.portfolio-head h2{max-width:12ch}
+.portfolio-head p{margin:0;max-width:38ch}
+.portfolio-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft)}
+.portfolio-item{display:flex;flex-direction:column;min-height:292px;padding:22px;background:rgba(5,7,10,.84);transition:transform .45s var(--ease-out),background-color .35s var(--ease)}
+.portfolio-item:nth-child(2){transform:translateY(22px)}
+.portfolio-item:nth-child(3){transform:translateY(44px)}
+.portfolio-item:nth-child(4){transform:translateY(66px)}
+.portfolio-item:hover{transform:translateY(-5px);background:rgba(12,19,19,.92)}
+.portfolio-item:nth-child(2):hover{transform:translateY(17px)}
+.portfolio-item:nth-child(3):hover{transform:translateY(39px)}
+.portfolio-item:nth-child(4):hover{transform:translateY(61px)}
+.portfolio-item-top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.portfolio-item-top .status{color:var(--vermilion)}
+.portfolio-item h3{margin-top:auto;font-size:clamp(20px,2vw,29px);line-height:1.05}
+.portfolio-item p{margin:12px 0 0;color:#9aa59e;font-size:13px;line-height:1.55}
+.portfolio-item a{display:inline-flex;align-items:center;gap:9px;margin-top:20px;color:var(--bone);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.portfolio-item a span{transition:transform .35s var(--ease-out)}
+.portfolio-item a:hover span{transform:translate(3px,-3px)}
+@media(max-width:1080px){.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-item:nth-child(3),.portfolio-item:nth-child(4){transform:none}.portfolio-item:nth-child(3):hover,.portfolio-item:nth-child(4):hover{transform:translateY(-5px)}}
+@media(max-width:820px){.portfolio-head{grid-template-columns:1fr;gap:18px}.portfolio-grid{grid-template-columns:1fr}.portfolio-item:nth-child(n){transform:none}.portfolio-item:nth-child(n):hover{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.portfolio-item,.portfolio-item:nth-child(n),.portfolio-item:nth-child(n):hover{transform:none!important;transition:none}.portfolio-item a span{transition:none}}
+
+/* — chapter II: pathways cards */
+.cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(10px,1.4vw,22px); align-items:start; }
+.card{ position:relative; }
+.card:nth-child(1){ transform:translateY(0); }
+.card:nth-child(2){ transform:translateY(clamp(26px,5vw,74px)); }
+.card:nth-child(3){ transform:translateY(clamp(52px,10vw,148px)); }
+/* the frame is a hole punched in the page — the scene is rendered straight
+   into this rectangle with a scissored viewport, so each card is a live
+   window onto a different floor of the building */
+.card-fr{
+  position:relative; aspect-ratio:4/5; background:transparent;
+  outline:1px solid var(--line-soft); outline-offset:-1px;
+  transition:outline-color .5s var(--ease);
+}
+.card:nth-child(1) .card-fr{
+  background:
+    linear-gradient(180deg,rgba(3,6,9,.04) 36%,rgba(3,6,9,.72) 100%),
+    url('revoltz-assets/generated/city-cafe.svg') center / cover no-repeat;
+}
+.card:nth-child(2) .card-fr{
+  background:
+    linear-gradient(180deg,rgba(3,6,9,.06) 36%,rgba(3,6,9,.74) 100%),
+    url('revoltz-assets/generated/city-clinic.svg') center / cover no-repeat;
+}
+.card:nth-child(3) .card-fr{
+  background:
+    linear-gradient(180deg,rgba(3,6,9,.05) 36%,rgba(3,6,9,.74) 100%),
+    url('revoltz-assets/generated/city-studio.svg') center / cover no-repeat;
+}
+.card-fr::after{ content:''; position:absolute; inset:0;
+  background:linear-gradient(transparent 46%, rgba(4,6,9,.80)); pointer-events:none; }
+.no-webgl .card-fr{ background:linear-gradient(150deg,#101a1d,#0a0d10 62%,#1a0c0b); }
+/* If WebGL will not start, the page stays a page: the scene simply becomes a
+   still, and the wordmark moves from the 3-D layer into the document. */
+.word-fb{ display:none; }
+.no-webgl #gl, .no-webgl .peek-play{ display:none; }
+/* fixed, or the gradient is measured against a 6000-pixel body box and the
+   glow ends up somewhere around the studio floor */
+.no-webgl body{ background:
+  radial-gradient(11vw 11vw at 73% 17%, rgba(196,240,120,.55), rgba(45,96,76,.35) 44%, rgba(14,45,40,.20) 64%, transparent 72%),
+  radial-gradient(38vw 32vw at 50% 46%, rgba(195,146,75,.35), rgba(41,65,72,.18) 54%, transparent 74%),
+  radial-gradient(120% 80% at 50% 0%, rgba(120,150,158,.16), transparent 60%), #05070a;
+  background-attachment:fixed; }
+.no-webgl .peek-fr{ background:linear-gradient(160deg,#162326,#0b1013 55%,#241010); }
+.no-webgl .word-fb{
+  display:block; position:absolute; left:0; right:0; bottom:16%; z-index:1;
+  font-family:'Onest',sans-serif; font-weight:600; font-size:21.4vw; line-height:.78;
+  letter-spacing:.052em; text-align:center; pointer-events:none;
+  background:linear-gradient(#e2ece5, #97a89c); -webkit-background-clip:text; background-clip:text;
+  color:transparent;
+}
+/* The live hero has no foot scrim, but the fallback still needs one: there it
+   stands on a bright CSS sky rather than a night scene, and the chips and the
+   wordmark have nothing else holding them off it. So this carries the whole
+   declaration now rather than re-colouring one it used to inherit. */
+.no-webgl .hero::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:34%;
+  pointer-events:none; background:linear-gradient(transparent, rgba(3,5,8,.72) 52%, rgba(3,5,8,.96)); }
+.no-webgl .sec::before, .no-webgl #pathways::before, .no-webgl #eternity::before{ background:none; }
+.card-lab{ position:absolute; left:16px; right:16px; bottom:14px; z-index:2;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+.card-lab b{ font-size:clamp(13px,1.15vw,17px); font-weight:400; letter-spacing:.02em; text-transform:uppercase; }
+.card-lab .jp{ font-size:11px; letter-spacing:.3em; color:rgba(223,231,224,.62); }
+.card-ar{ position:absolute; top:14px; right:14px; z-index:2; width:26px; height:26px;
+  opacity:0; transform:translate3d(-4px,4px,0); transition:.5s var(--ease-out); }
+.card-meta{ display:flex; justify-content:space-between; margin-top:12px;
+  font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+
+/* — chapter III: curriculum */
+.cur-head{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.72fr); gap:clamp(28px,5vw,90px); align-items:end; margin-bottom:clamp(34px,6vh,72px); }
+.cur-head h2{ max-width:13ch; }
+.cur{ border-top:1px solid var(--line-soft); }
+.les{
+  position:relative; display:grid; align-items:center;
+  grid-template-columns:64px minmax(0,1.05fr) minmax(0,1.25fr) 86px;
+  gap:clamp(14px,2.4vw,40px);
+  padding:clamp(20px,2.4vw,30px) 0; border-bottom:1px solid var(--line-soft);
+  transition:padding .5s var(--ease-out);
+}
+.les::before{ content:''; position:absolute; left:calc(var(--pad) * -1); right:0; top:0; bottom:0;
+  background:linear-gradient(90deg, rgba(224,35,28,.09), transparent 46%);
+  opacity:0; transition:opacity .55s var(--ease); pointer-events:none; }
+.les .k{ font-size:11px; letter-spacing:.16em; color:var(--muted); font-variant-numeric:tabular-nums; transition:color .4s; }
+.les h3{ font-size:clamp(16px,1.5vw,23px); font-weight:400; letter-spacing:-.005em; }
+.les h3 em{ font-style:normal; font-family:'NotoJP',sans-serif; font-size:.72em; color:var(--muted); margin-left:12px; letter-spacing:.24em; }
+.les p{ margin:0; font-size:13px; line-height:1.6; color:#909b95; text-shadow:0 1px 16px rgba(3,6,8,.92); }
+.les .t{ text-align:right; font-size:11px; letter-spacing:.14em; color:#8b958f; font-variant-numeric:tabular-nums; text-shadow:0 1px 16px rgba(3,6,8,.92); }
+.les .bar{ position:absolute; left:0; bottom:-1px; height:1px; width:100%; background:var(--vermilion);
+  transform:scaleX(0); transform-origin:left; transition:transform .7s var(--ease-out); }
+
+/* — chapter IV: eternity */
+.fin{ min-height:100svh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.fin .eyebrow{ margin-bottom:26px; }
+.fin h2{ font-size:clamp(38px,7.4vw,124px); line-height:.94; letter-spacing:-.03em; text-transform:uppercase; }
+.fin p{ max-width:44ch; margin:26px auto 0; }
+.cta{
+  position:relative; display:inline-flex; align-items:center; gap:14px; margin-top:44px;
+  padding:17px 30px; border:1px solid var(--line); border-radius:100px; overflow:hidden;
+  font-size:13px; font-weight:500; letter-spacing:.18em; text-transform:uppercase;
+  transition:color .45s var(--ease), border-color .45s;
+}
+.cta i{ position:absolute; inset:0; background:var(--bone); transform:translate3d(0,101%,0);
+  transition:transform .62s var(--ease-out); z-index:-1; }
+.cta span,.cta svg{ position:relative; z-index:1; }
+.cta:hover{ color:#05070a; border-color:var(--bone); }
+.cta:hover i{ transform:none; }
+.cta:hover svg path{ stroke:#05070a; }
+
+/* — footer */
+.foot{ position:relative; padding:clamp(50px,8vh,96px) var(--pad) clamp(26px,4vh,40px);
+  border-top:1px solid var(--line-soft); }
+.foot-grid,.foot-base{ position:relative; }
+.foot-grid{ display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.6fr)); gap:clamp(22px,4vw,60px); }
+.foot h3{ margin:0 0 16px; font-size:10px; font-weight:500; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+.foot ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
+.foot li a{ font-size:13px; color:#8f9a93; transition:color .35s; }
+.foot li a:hover{ color:var(--bone); }
+.foot-brand p{ margin:16px 0 0; max-width:34ch; font-size:13px; color:#79847e; }
+.foot-base{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
+  margin-top:clamp(38px,6vh,74px); padding-top:20px; border-top:1px solid var(--line-soft);
+  font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+
+/* ============================================================= progress rail */
+.rail{ position:fixed; right:calc(var(--pad) - 4px); top:50%; transform:translateY(-50%); z-index:45;
+  display:flex; flex-direction:column; gap:12px; align-items:center; }
+.rail button{ width:22px; height:10px; display:grid; place-items:center; }
+.rail i{ display:block; width:14px; height:1px; background:rgba(223,231,224,.26); transition:.5s var(--ease-out); }
+.rail button.on i{ width:22px; background:var(--bone); }
+.rail button:hover i{ width:22px; background:var(--bone-dim); }
+
+/* ============================================================= cursor */
+.cur-dot{ position:fixed; z-index:80; top:0; left:0; width:26px; height:26px; margin:-13px 0 0 -13px;
+  border:1px solid rgba(223,231,224,.42); border-radius:50%; pointer-events:none;
+  transition:width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out),
+             background .35s, border-color .35s, opacity .3s; opacity:0; }
+.cur-dot.act{ width:52px; height:52px; margin:-26px 0 0 -26px; background:rgba(223,231,224,.07); border-color:rgba(223,231,224,.6); }
+@media (hover:hover) and (pointer:fine){ .cur-dot{ opacity:1 } }
+
+/* ============================================================= responsive */
+@media (max-width:1080px){
+  .hero-top{ max-width:none; }
+  .gate-grid{ grid-template-columns:1fr; gap:26px; }
+  .cur-head{ grid-template-columns:1fr; gap:18px; }
+  .les{ grid-template-columns:44px minmax(0,1fr) 74px; }
+  .les p{ display:none; }
+  .foot-grid{ grid-template-columns:1fr 1fr; }
+}
+@media (max-width:820px){
+  .nav-links{
+    display:flex; position:fixed; top:0; right:0; bottom:0; width:min(84vw,360px);
+    padding:calc(var(--nav-h) + 28px) var(--pad) 34px; flex-direction:column; align-items:flex-start; gap:0;
+    background:rgba(3,6,9,.98); border-left:1px solid var(--line-soft);
+    transform:translate3d(100%,0,0); opacity:0; visibility:hidden; pointer-events:none;
+    transition:transform .65s var(--ease-out), opacity .4s, visibility 0s linear .65s;
+  }
+  .nav.menu-open .nav-links{
+    transform:none; opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s;
+  }
+  .nav-links .nav-link{
+    width:100%; height:auto; padding:17px 0; overflow:visible; border-bottom:1px solid var(--line-soft);
+    font-size:17px; line-height:1.2;
+  }
+  .nav-links .nav-link span{ height:auto; line-height:1.2; transform:none !important; }
+  .nav-links .nav-link .alt{ position:static; margin-top:6px; font-size:10px; color:var(--muted); }
+  /* The links panel leaves the flow to become the slide-in sheet, taking its
+     margin-left:auto with it, so without this the burger sits tucked against
+     the wordmark instead of out at the edge where a thumb reaches. */
+  /* A transform *or* a backdrop-filter makes an element the containing block
+     for its position:fixed descendants. This panel is a child of the bar, so
+     once the bar went sticky and started hiding on scroll the open panel was
+     measured against the bar instead of the viewport: 146px tall, dragged off
+     the top, with the page showing through beside it. Neither may apply while
+     the sheet is open — it covers the frame, so there is nothing left to blur. */
+  /* A hide transform still promotes the bar, so drop it the instant the sheet
+     opens. Without transition:none it eases out over .55s and the sheet spends
+     that whole time measured against the bar. */
+  .nav.menu-open{ transform:none; transition:none; }
+  .nav-burger{ margin-left:auto; }
+  .nav-burger.active i:nth-child(1){ top:7px; width:26px; transform:rotate(45deg); }
+  .nav-burger.active i:nth-child(2){ top:7px; width:26px; transform:rotate(-45deg); }
+  html.nav-open,html.nav-open body{ overflow:hidden; }
+  .rail{ display:none; }
+  .hero-side{ display:none; }
+  .chapters{ grid-template-columns:repeat(2,1fr); gap:18px 14px; }
+  .chip p{ font-size:10px; }
+  .cards{ grid-template-columns:1fr; gap:14px; }
+  .card:nth-child(2),.card:nth-child(3){ transform:none; }
+  .gate-stats{ flex-wrap:wrap; gap:20px 34px; }
+  .foot-grid{ grid-template-columns:1fr; }
+  .hero-cue{ display:none; }
+}
+/* ================================================== section layouts (B set)
+   The six sections ship their B compositions — hero split, story spread,
+   gardens mosaic, chapter atlas, gallery closing, manifesto footer. They are
+   keyed off stable body data attributes so the rules above keep reading as
+   the plain grammar of the page and every B override stays in one block.   */
+
+/* — hero B · split: an editorial reading column holds the left, a compact
+     numbered index sits under it, and the live scene window becomes a low,
+     right-hand counterweight. The scene itself remains untouched.
+
+     The column carried a 90° scrim over the left three-quarters of the frame.
+     It has gone: the sanctuary is already near-black behind the reading, and
+     measured against it the copy loses almost nothing without it — the
+     headline 15.98:1 to 15.47:1, the standfirst 7.94:1 to 7.75:1, the index
+     16.11:1 to 16.08:1, all far past what either needs. It was darkening the
+     approach, the gate and the lower steps to buy half a point of contrast
+     nobody was short of. */
+body[data-layout-hero="b"] .hero-top{ margin-left:0; max-width:min(590px,46vw); }
+body[data-layout-hero="b"] .hero-foot{ width:min(480px,40vw); margin-left:0; }
+body[data-layout-hero="b"] .hero-cue{ justify-content:flex-start; }
+body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+body[data-layout-hero="b"] .chip{ position:relative; flex-direction:column; gap:0; }
+body[data-layout-hero="b"] .chip .num{ font-size:clamp(29px,3.1vw,48px); }
+body[data-layout-hero="b"] .chip .tx{
+  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+  clip-path:inset(50%); white-space:nowrap;
+}
+/* the live window drops into the open right corner, away from the reading
+   column and the oversized 3-D wordmark */
+body[data-layout-hero="b"] .peek{
+  left:auto; right:var(--pad); top:auto; bottom:clamp(38px,7vh,96px);
+}
+body[data-layout-hero="b"] .peek-cap b.jp{ font-size:clamp(20px,2.2vw,34px); letter-spacing:.18em; }
+/* The Japanese title reads down the right edge, hung under the navigation —
+   the one mark on that side of the frame now that the romanization has gone. */
+body[data-layout-hero="b"] .hero-side{
+  left:auto; right:var(--pad); top:calc(var(--nav-h) + clamp(14px,3vh,42px));
+  bottom:auto; transform:none; display:block;
+}
+body[data-layout-hero="b"] .hero-side .v{
+  position:static; transform:none;
+  font-size:clamp(30px,3.2vw,54px); letter-spacing:.12em; color:rgba(223,231,224,.62);
+}
+
+/* — story B · spread: the title crosses two columns, the reading column is
+     held to the right, and the figures become a ruled band. */
+body[data-layout-story="b"] .gate-grid{
+  grid-template-columns:minmax(120px,.38fr) minmax(0,1.08fr) minmax(280px,.88fr);
+  gap:clamp(20px,3vw,54px);
+}
+body[data-layout-story="b"] .gate-grid h2{ grid-column:1 / 3; max-width:13ch; }
+body[data-layout-story="b"] .gate-copy{ grid-column:3; }
+body[data-layout-story="b"] .gate-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:0; }
+body[data-layout-story="b"] .gate-stats div{ min-height:108px; padding:18px; border-left:1px solid var(--line-soft); }
+body[data-layout-story="b"] .gate-stats div:last-child{ border-right:1px solid var(--line-soft); }
+
+/* — gardens B · mosaic: one immersive live window beside two stacked ones.
+     The cards stretch to their rows and the frames flex, so the two small
+     viewports meet the tall one exactly instead of drifting apart. */
+body[data-layout-gallery="b"] .cards{
+  grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:14px; align-items:stretch;
+}
+body[data-layout-gallery="b"] .card{ transform:none; display:flex; flex-direction:column; min-height:0; }
+body[data-layout-gallery="b"] .card-fr{ aspect-ratio:auto; flex:1 1 auto; min-height:0; }
+body[data-layout-gallery="b"] .card:first-child{ grid-row:1 / 3; }
+body[data-layout-gallery="b"] .card:first-child .card-fr{ flex:0 0 auto; height:min(72vh,760px); }
+body[data-layout-gallery="b"] .card:not(:first-child) .card-fr{ min-height:200px; }
+
+/* — chapters B · atlas: a two-then-three plate grid instead of a syllabus.
+     Number and title sit at the top of each plate, the running time drops to
+     the foot of it. */
+body[data-layout-curriculum="b"] .cur-head{ grid-template-columns:minmax(0,.72fr) minmax(0,1.2fr); align-items:start; }
+body[data-layout-curriculum="b"] .cur{
+  display:grid; grid-template-columns:repeat(6,1fr); gap:1px;
+  background:var(--line-soft); border:1px solid var(--line-soft);
+}
+body[data-layout-curriculum="b"] .les{
+  display:flex; flex-direction:column; align-items:flex-start; min-height:250px;
+  padding:24px; gap:14px; border:0; background:rgba(5,7,10,.84); overflow:hidden;
+}
+body[data-layout-curriculum="b"] .les:nth-child(-n+2){ grid-column:span 3; }
+body[data-layout-curriculum="b"] .les:nth-child(n+3){ grid-column:span 2; }
+body[data-layout-curriculum="b"] .les::before{ left:0; background:linear-gradient(145deg,rgba(224,35,28,.13),transparent 58%); }
+body[data-layout-curriculum="b"] .les h3{ font-size:clamp(20px,2vw,30px); }
+body[data-layout-curriculum="b"] .les p{ display:block; max-width:34ch; }
+body[data-layout-curriculum="b"] .les .t{ text-align:left; margin-top:auto; }
+
+/* — closing B · gallery: the title hangs vertically on the right while the
+     chapter mark, the last line and the call to action run down the left. */
+body[data-layout-closing="b"] .fin{
+  display:grid; grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr); grid-template-rows:auto auto auto;
+  align-content:center; align-items:end; text-align:left;
+  column-gap:clamp(40px,7vw,120px); row-gap:clamp(16px,2.6vh,30px);
+}
+body[data-layout-closing="b"] .fin .eyebrow{ grid-column:1; grid-row:1; margin:0; }
+body[data-layout-closing="b"] .fin h2{
+  grid-column:2; grid-row:1 / 4; align-self:center; justify-self:end;
+  font-size:clamp(52px,6vw,82px); writing-mode:vertical-rl;
+}
+body[data-layout-closing="b"] .fin p{ grid-column:1; grid-row:2; margin:0; }
+body[data-layout-closing="b"] .fin .cta{ grid-column:1; grid-row:3; justify-self:start; margin-top:4px; }
+
+/* — footer B · manifesto: the statement leads, the navigation becomes a
+     compact ruled index beneath it. */
+body[data-layout-footer="b"] .foot-grid{ grid-template-columns:repeat(3,1fr); }
+body[data-layout-footer="b"] .foot-brand{
+  grid-column:1 / -1; display:grid; grid-template-columns:70px minmax(0,1fr); align-items:center;
+  padding-bottom:34px; margin-bottom:8px; border-bottom:1px solid var(--line-soft);
+}
+body[data-layout-footer="b"] .foot-brand svg{ width:54px; height:54px; }
+body[data-layout-footer="b"] .foot-brand p{
+  margin:0; max-width:48ch; font-size:clamp(18px,2vw,30px); line-height:1.35; color:var(--bone-dim);
+}
+body[data-layout-footer="b"] .foot-grid > div:nth-child(n+3){
+  padding-left:clamp(18px,2.2vw,34px); border-left:1px solid var(--line-soft);
+}
+body[data-layout-footer="b"] .foot-base{ display:grid; grid-template-columns:1fr auto 1fr; }
+body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
+
+/* The city silhouettes use the fixed foreground host and chapter staging. */
+.fg{position:absolute;inset:0;z-index:3;overflow:visible;pointer-events:none}
+.sec,.foot{overflow-x:clip;overflow-y:visible}
+#fg-sky{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+.sec > *:not(.fg),.foot > *:not(.fg){position:relative;z-index:2}
+[data-fg-in="left"]{transform:translate3d(-11%,6%,0)}
+[data-fg-in="right"]{transform:translate3d(11%,6%,0)}
+.fg.fg-active,.fg.fg-retiring{position:fixed;left:0;right:0;top:auto;bottom:0;height:min(56svh,680px);z-index:1;overflow:visible;pointer-events:none}
+@media (max-width:1080px){
+  body[data-layout-hero="b"] .chapters{ gap:16px 20px; }
+  body[data-layout-story="b"] .gate-grid{ grid-template-columns:1fr; }
+  body[data-layout-story="b"] .gate-grid h2,
+  body[data-layout-story="b"] .gate-copy{ grid-column:auto; }
+  body[data-layout-story="b"] .gate-grid h2{ max-width:16ch; }
+  body[data-layout-curriculum="b"] .les:nth-child(n){ grid-column:span 3; }
+  body[data-layout-curriculum="b"] .les:last-child{ grid-column:span 6; }
+}
+@media (max-width:820px){
+  /* the split collapses and the copy takes the page back */
+  body[data-layout-hero="b"] .hero-top{ margin-left:0; max-width:none; }
+  body[data-layout-hero="b"] .hero-foot{ width:100%; }
+  /* The four-column strip is set on a selector specific enough to survive the
+     plain .chapters override below 820, so it has to be unset here by name or
+     the chips stay four across on a phone and wrap a word to a line. */
+  body[data-layout-hero="b"] .chapters{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 14px; }
+  body[data-layout-hero="b"] .chip{ flex-direction:row; gap:14px; }
+  /* Same shape of bug: the layout selector outranks the plain single-column
+     rule, so the heading kept a 37% column while its words are set at 30px —
+     "CHAPTERS." alone is wider than that, and it spilled over the paragraph. */
+  body[data-layout-curriculum="b"] .cur-head{ grid-template-columns:1fr; gap:18px; align-items:start; }
+  body[data-layout-hero="b"] .chip .num{ font-size:clamp(26px,8vw,36px); }
+  body[data-layout-hero="b"] .chip .tx{
+    position:static; width:auto; height:auto; overflow:visible; clip:auto;
+    clip-path:none; white-space:normal;
+  }
+
+  body[data-layout-story="b"] .gate-stats{ grid-template-columns:repeat(2,1fr); border-right:1px solid var(--line-soft); }
+  body[data-layout-story="b"] .gate-stats div{ min-height:86px; padding:14px; }
+  body[data-layout-story="b"] .gate-stats div:nth-child(-n+2){ border-bottom:1px solid var(--line-soft); }
+  body[data-layout-story="b"] .gate-stats div:last-child{ border-right:0; }
+
+  /* the mosaic unstacks, but the rhythm survives: the lead window stays the
+     tall one and the two field notes stay letterbox */
+  body[data-layout-gallery="b"] .cards{ grid-template-columns:1fr; grid-template-rows:auto; }
+  body[data-layout-gallery="b"] .card:first-child{ grid-row:auto; }
+  body[data-layout-gallery="b"] .card-fr{ flex:0 0 auto; height:auto; }
+  body[data-layout-gallery="b"] .card:first-child .card-fr{ height:auto; aspect-ratio:4 / 5; }
+  body[data-layout-gallery="b"] .card:not(:first-child) .card-fr{ aspect-ratio:16 / 10; min-height:0; }
+
+  body[data-layout-curriculum="b"] .cur{ grid-template-columns:1fr; }
+  body[data-layout-curriculum="b"] .les:nth-child(n){ grid-column:auto; min-height:0; padding:20px; }
+
+  body[data-layout-closing="b"] .fin{ display:flex; align-items:center; text-align:center; gap:0; }
+  body[data-layout-closing="b"] .fin .eyebrow{ margin:0 0 26px; }
+  body[data-layout-closing="b"] .fin h2{ writing-mode:horizontal-tb; font-size:clamp(38px,7.4vw,124px); }
+  body[data-layout-closing="b"] .fin p{ margin:26px auto 0; }
+  body[data-layout-closing="b"] .fin .cta{ margin-top:40px; }
+
+  body[data-layout-footer="b"] .foot-grid{ grid-template-columns:1fr; }
+  body[data-layout-footer="b"] .foot-brand{ grid-column:auto; grid-template-columns:minmax(0,1fr); row-gap:16px; }
+  body[data-layout-footer="b"] .foot-grid > div:nth-child(n+3){ padding-left:0; border-left:0; }
+  body[data-layout-footer="b"] .foot-base{ display:flex; }
+  body[data-layout-footer="b"] .foot-base span:last-child{ text-align:left; }
+}
+
+/* On a phone two columns leave the chip's copy about 110px once the numeral
+   and its gutter are taken out, which is narrow enough to wrap a single word
+   to a line. Standing the numeral above the label gives the copy the whole
+   column back. */
+@media (max-width:560px){
+  body[data-layout-hero="b"] .chip{ flex-direction:column; gap:4px; }
+  body[data-layout-hero="b"] .chip .num{ font-size:clamp(22px,7.4vw,30px); }
+  body[data-layout-hero="b"] .chip .tx{ padding-top:0; }
+  body[data-layout-hero="b"] .chip p{ max-width:none; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  [data-rv]{ opacity:1 !important; transform:none !important; }
+  .mask-line > span,.word{ opacity:1 !important; transform:none !important; }
+}
+/* City additions preserve the scene, rails, and chapter layouts. */
+.hero-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px;position:relative;z-index:20}
+.hero-actions .cta{margin:0;padding:12px 20px;border:1px solid var(--vermilion);color:var(--vermilion);min-height:44px}
+.hero-actions .arrowlink{margin:0;min-height:44px;display:inline-flex;align-items:center;font-size:13px;letter-spacing:.18em}
+.clinic-intro{padding-bottom:clamp(22px,4vw,48px)}
+.clinic-intro .arrowlink{display:inline-flex;margin-top:14px;color:var(--vermilion)}
+.pricing-scene{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,900px);gap:20px;text-align:left;z-index:2}
+.pricing-scene>div{border-top:1px solid var(--vermilion);border-bottom:1px solid var(--line);padding:18px 4px 14px;background:linear-gradient(140deg,rgba(196,240,120,.07),transparent 58%)}
+.pricing-scene span,.pricing-scene small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim)}
+.pricing-scene strong{display:block;font-size:clamp(38px,5vw,72px);line-height:1.1;font-weight:400;letter-spacing:-.045em;color:var(--bone)}
+.pricing-scene p{margin:10px 0 0!important;color:var(--vermilion)}
+.fin .offer{grid-column:1/-1;grid-row:3;margin:0!important;color:var(--bone)}
+.fin>.cta{grid-column:1;grid-row:4!important}
+body[data-layout-closing="b"] .fin{grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;justify-items:start;align-content:center;text-align:left}
+body[data-layout-closing="b"] .fin h2{grid-column:1;grid-row:1;writing-mode:horizontal-tb;justify-self:start;font-size:clamp(44px,6vw,86px)}
+body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transform:translateY(-30px)}
+.foot-brand strong{font-size:clamp(32px,5vw,68px);letter-spacing:-.04em;font-weight:600}
+.no-webgl .hero,.no-webgl #gate,.no-webgl #pathways,.no-webgl #lessons,.no-webgl #eternity{background-size:cover;background-position:center;background-repeat:no-repeat}
+.no-webgl .hero{background-image:linear-gradient(90deg,rgba(5,7,10,.56),rgba(5,7,10,.18)),url('revoltz-assets/generated/city-hero.svg')}
+.no-webgl #gate{background-image:linear-gradient(90deg,rgba(5,7,10,.79),rgba(5,7,10,.28)),url('revoltz-assets/generated/city-cafe.svg')}
+.no-webgl #pathways{background-image:linear-gradient(90deg,rgba(5,7,10,.7),rgba(5,7,10,.2)),url('revoltz-assets/generated/city-clinic.svg')}
+.no-webgl #lessons{background-image:linear-gradient(90deg,rgba(5,7,10,.76),rgba(5,7,10,.32)),url('revoltz-assets/generated/city-studio.svg')}
+.no-webgl #eternity{background-image:linear-gradient(90deg,rgba(5,7,10,.7),rgba(5,7,10,.24)),url('revoltz-assets/generated/city-roof.svg')}
+.no-webgl #walkin{background-image:linear-gradient(90deg,rgba(5,7,10,.84),rgba(5,7,10,.55)),url('revoltz-assets/generated/city-hero.svg')}
+.no-webgl .word-fb{font-size:clamp(45px,13vw,210px);letter-spacing:-.035em;white-space:nowrap}
+@media(max-width:700px){.hero-actions{gap:12px}.pricing-scene{grid-template-columns:1fr;gap:8px}.fin h2{font-size:clamp(38px,8vw,64px)!important}.fin{padding-top:100px;padding-bottom:100px}.fin .offer{margin:16px auto!important}}
+@media(prefers-reduced-motion:reduce){.no-webgl #grain{display:none}}
+
+/* The front desk is a quiet pane in the street scene, not a new render layer. */
+.walkin{min-height:115svh;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(5,7,10,.91),rgba(5,7,10,.67) 55%,rgba(5,7,10,.4));}
+.walkin-inner{width:min(100%,1060px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,90px);align-items:start}
+.walkin-copy{padding-top:clamp(0px,8vh,90px)}
+.walkin .eyebrow{font-size:12px;color:var(--vermilion);letter-spacing:.23em;text-transform:uppercase}
+.walkin h2{font-size:clamp(48px,7.2vw,104px);line-height:.94;letter-spacing:-.045em;margin:22px 0 25px;text-transform:uppercase}
+.walkin-copy p{max-width:32ch;color:var(--bone-dim);font-size:16px;line-height:1.65}
+.front-desk{padding:clamp(24px,3vw,42px);border:1px solid rgba(196,240,120,.34);background:linear-gradient(145deg,rgba(18,28,27,.97),rgba(7,13,17,.97));box-shadow:0 24px 70px rgba(0,0,0,.38)}
+.front-desk h3{font-size:clamp(24px,3vw,36px);letter-spacing:-.025em;margin:0 0 8px}
+.front-desk>p{color:var(--bone-dim);font-size:14px;line-height:1.5;margin:0 0 25px}
+.desk-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.desk-fields label{display:flex;flex-direction:column;gap:8px;font-size:12px;letter-spacing:.09em;color:var(--bone-dim)}
+.desk-fields .wide{grid-column:1/-1}
+.desk-fields input,.desk-fields select,.desk-fields textarea{width:100%;min-height:46px;background:#101a1c;color:var(--bone);border:1px solid #4c5d55;border-radius:0;padding:11px 12px;font:400 15px/1.4 system-ui,Segoe UI,Helvetica,Arial,sans-serif;letter-spacing:normal}
+.desk-fields textarea{min-height:115px;resize:vertical}
+.desk-fields input:focus-visible,.desk-fields select:focus-visible,.desk-fields textarea:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px}
+.desk-fields .trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.desk-submit{margin-top:24px;min-height:48px;width:100%;border:1px solid var(--vermilion);background:var(--vermilion);color:#111a14;font:600 13px system-ui,Segoe UI,Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:transform .18s,opacity .18s}
+.desk-submit:hover{transform:translateY(-2px)}.desk-submit:active{transform:translateY(1px)}.desk-submit:disabled{opacity:.6;cursor:wait}
+.desk-submit:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.desk-status{min-height:1.5em;color:var(--bone);font-size:14px;line-height:1.6;margin:14px 0 0}.desk-status a{color:var(--vermilion);text-decoration:underline;text-underline-offset:3px}
+.scene-active #walkin .front-desk{opacity:0;transform:translateY(20px);transition:opacity .65s ease-out,transform .65s ease-out}
+.scene-active.walk-arrived #walkin .front-desk{opacity:1;transform:none}
+.no-webgl #walkin .front-desk{opacity:1;transform:none}
+@media(max-width:740px){.walkin{padding-top:125px;padding-bottom:90px;min-height:0}.walkin-inner{grid-template-columns:1fr;gap:32px}.walkin-copy{padding:0}.walkin h2{margin:13px 0;font-size:clamp(46px,13vw,70px)}.front-desk{padding:22px}.desk-fields{grid-template-columns:1fr}.desk-fields .wide{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.scene-active #walkin .front-desk{opacity:1;transform:none}}
+
+/* Foreground silhouettes frame the building floor transitions. */
+.city-foreground .city-edge{position:absolute;left:-4vw;bottom:0;width:17vw;height:68vh;background:linear-gradient(90deg,#070d12 30%,#17242a 94%,transparent);clip-path:polygon(0 0,73% 0,73% 21%,88% 21%,88% 100%,0 100%);opacity:.7}
+.city-foreground .city-edge--right{left:auto;right:-4vw;transform:scaleX(-1);height:55vh;opacity:.55}
+@media(max-width:820px){.city-foreground .city-edge{width:12vw;opacity:.4}}
+
+/* Opening and readable chapter surfaces. The poster is the first paint. */
+#gl{visibility:hidden}
+.scene-rendered #gl{visibility:visible}
+.hero,.no-webgl .hero{
+  min-height:100vh;min-height:100svh;isolation:isolate;justify-content:flex-end;align-items:center;
+  padding:0 var(--pad) max(25px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 42%,#233d42,#071018 72%);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:url('revoltz-assets/generated/city-hero.svg') center / cover no-repeat;
+  opacity:.56;
+}
+.scene-rendered .hero{background:transparent}
+.scene-rendered .hero::before{display:none}
+.opening-overlay{
+  width:min(100%,680px);text-align:center;padding:24px 16px 0;
+  background:radial-gradient(ellipse at 50% 75%,rgba(5,10,14,.85),transparent 72%);
+  color:#f2f6ef;text-shadow:0 2px 12px #05070a;
+}
+.opening-overlay h1{font:700 clamp(2.9rem,9vw,7rem)/1 system-ui,sans-serif;letter-spacing:.13em;text-indent:.13em}
+.opening-overlay p{margin:8px 0 10px;font:500 clamp(1rem,2vw,1.2rem)/1.4 system-ui,sans-serif}
+.opening-scroll{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:.95rem}
+.opening-scroll span{color:#c4f078}
+#pre{
+  position:absolute;inset:auto 0 13px;width:64px;height:2px;margin-inline:auto;z-index:1;
+  background:transparent;pointer-events:none;overflow:hidden;
+}
+.pre-track{display:block;width:100%;height:100%;background:#66806b}
+.pre-track i{display:block;position:absolute;inset:0 100% 0 0;background:#c4f078;transition:right .22s ease}
+.no-webgl #pre{display:none}
+.page .nav{position:sticky;top:0;width:100%;min-height:64px;height:auto;padding-block:8px;background:#091219;transform:none}
+.page .nav::before{display:none}
+.page .nav-burger{display:none}
+.page .nav-links{position:static;display:flex;align-items:center;gap:3px 18px;flex-flow:row wrap;width:auto;padding:0;background:none;border:0;transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.page .nav-link{display:inline-flex;align-items:center;min-height:44px;height:auto;width:auto;padding:0;border:0;font:600 .9rem system-ui,sans-serif}
+.page .nav-link span{height:auto;line-height:1.4;transform:none!important}
+.page .nav-link .alt{display:none}
+.page .nav-link[aria-current]{color:#c4f078}
+.page .brand-tx i{display:none}
+.page .brand-tx b{font-size:.95rem}
+.page [id]{scroll-margin-top:100px}
+.page #hero,.page#top{scroll-margin-top:0}
+.story-section{display:flex;justify-content:flex-start;align-items:center;min-height:min(69svh,720px)}
+.story-section:nth-of-type(even){justify-content:flex-end}
+.story-panel{
+  width:min(100%,740px);padding:clamp(22px,5vw,60px);
+  border:1px solid #5d756e;border-radius:14px;background:#0b171de8;
+  color:#eff5ef;box-shadow:0 18px 55px #02060950;
+}
+.chapter-label{margin:0 0 12px;color:#c4f078;font-size:.9rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.story-panel .h-sec{text-transform:none;letter-spacing:-.045em;font-size:clamp(2rem,5vw,4.2rem)}
+.story-panel p,.story-steps li{line-height:1.6}
+.story-lead,.story-services p,.story-steps p,.story-faq p{color:#d5ded8;font-size:1rem}
+.story-lead{max-width:52ch;margin:16px 0}
+.story-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.story-services article{padding:16px;border:1px solid #45605a;border-radius:8px;background:#101e25}
+.story-services h3,.story-steps h3{color:#f0f5ed;font-size:1.18rem;font-weight:700}
+.story-services p,.story-steps p{margin:6px 0}
+.story-services a{color:#c4f078;display:inline-flex;min-height:44px;align-items:center}
+.website-directions summary{cursor:pointer;font-weight:600}
+.website-directions ul{padding-inline-start:1.2em}
+.offer-price{margin:16px 0;color:#c4f078;font-size:clamp(1.15rem,2.5vw,1.6rem);font-weight:600}
+.offer-price strong{color:#f2f6ef}
+.sales-button{display:inline-flex;min-height:48px;align-items:center;gap:12px;margin-top:8px;padding:10px 18px;border-radius:7px;background:#c4f078;color:#071018;font-weight:700}
+.sales-button:hover{background:#ddfaad}
+.sales-button:focus-visible{background:#c4f078;color:#071018}
+.story-steps{margin:20px 0 0;padding-left:1.5em}
+.story-steps li{padding:11px 0 10px 8px}
+.story-steps li::marker{color:#c4f078;font-weight:700}
+.story-faq{margin-top:20px}
+.story-faq details{border-top:1px solid #587065}
+.story-faq summary{padding:14px 0;cursor:pointer;font-size:1.05rem;font-weight:700}
+.story-faq summary:focus-visible{outline:2px solid #c4f078;outline-offset:3px}
+.story-faq p{margin:0 0 15px}
+.portfolio-sec,.fin,.walkin,.foot{background-color:#081218db}
+.portfolio-item,.front-desk{background:#101e25f5}
+.scene-active #walkin .front-desk{opacity:1;transform:none}
+body:not(.scene-active) .page [data-rv],.no-webgl .page [data-rv]{opacity:1;transform:none}
+.page [data-rv]:focus-within{opacity:1;transform:none}
+@media(max-width:820px){
+  .page .nav{gap:6px 12px}
+  .page .nav-links{gap:0 12px}
+  .page .nav-link{font-size:.85rem}
+  .story-services{grid-template-columns:1fr}
+  .story-section{min-height:auto}
+  .hero::before{background-size:auto 100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .page [data-rv]{opacity:1;transform:none}
+  #pre{display:none}
+}
+
+/* The fixed scene occupies the open side of each floor; the copy remains in document flow. */
+.floor-panel{display:contents}
+body.scene-active .page section.sec[data-cam]{
+  display:flex;align-items:center;justify-content:flex-end;
+  min-height:100svh;padding:clamp(64px,12svh,120px) var(--pad);
+  background:transparent;
+}
+.scene-active .page section[data-cam]>.story-panel,
+.scene-active .page section[data-cam]>.floor-panel,
+.scene-active .page .walkin-inner{
+  display:block;width:min(49%,730px);padding:clamp(20px,3vw,42px);
+  border:1px solid #55716d;border-radius:14px;
+  background:linear-gradient(145deg,#13242bf2,#0b151bf0);box-shadow:0 18px 50px #03070ba0;
+}
+.scene-active .page .portfolio-head{display:block;margin-bottom:18px}
+.scene-active .page .portfolio-head h2{max-width:unset;font-size:clamp(2rem,4vw,3.6rem)}
+.scene-active .page .portfolio-head p{margin-top:12px;max-width:55ch}
+.scene-active .page .portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scene-active .page .portfolio-item{min-height:180px;padding:14px;transform:none}
+.scene-active .page .portfolio-item p{font-size:.875rem;color:#c7d0ca}
+.scene-active .page .portfolio-item-top{flex-wrap:wrap;gap:4px 8px;color:#c7d0ca}
+.scene-active .page .fin .eyebrow{margin-bottom:12px}
+.scene-active .page .fin h2{font-size:clamp(2.2rem,5vw,4rem);margin-bottom:22px}
+.scene-active .page .pricing-scene{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scene-active .page .fin .cta{margin:18px 0 0}
+.scene-active .page .walkin-copy{padding:0;margin-bottom:18px}
+.scene-active .page .walkin h2{font-size:clamp(2.3rem,6vw,4.8rem)}
+.scene-active .page .front-desk{padding:clamp(14px,2vw,24px);background:#0e1a21}
+.scene-active .page .foot{background:#081218e8}
+.scene-active .page .city-foreground{display:none}
+.scene-active .page section.sec[data-cam]:not(.floor-arrived):not(:focus-within)>:is(.story-panel,.floor-panel,.walkin-inner){
+  opacity:0;transform:translateY(20px)
+}
+.scene-active .page section.sec[data-cam]>:is(.story-panel,.floor-panel,.walkin-inner){
+  transition:opacity .65s ease,transform .65s var(--ease-out)
+}
+@media(max-width:820px){
+  body.scene-active .page section.sec[data-cam]{
+    min-height:100svh;padding:clamp(170px,38svh,340px) var(--pad) 64px;align-items:flex-start
+  }
+  .scene-active .page section[data-cam]>.story-panel,
+  .scene-active .page section[data-cam]>.floor-panel,
+  .scene-active .page .walkin-inner{width:100%}
+}
+@media(max-width:440px){
+  .scene-active .page .portfolio-grid,.scene-active .page .pricing-scene{grid-template-columns:1fr}
+  .scene-active .page .portfolio-item{min-height:130px}
+}
+@media(prefers-reduced-motion:reduce){
+  .scene-active .page section.sec[data-cam]>:is(.story-panel,.floor-panel,.walkin-inner){opacity:1;transform:none;transition:none}
+}
+
+/* The loader overlays the first-paint poster and never captures input. */
+#pre{inset:0;width:auto;height:auto;display:grid;place-items:center;background:#07101838;z-index:3}
+#pre .pre-in{width:min(220px,65vw);padding:28px 25px;border:1px solid #75978480;border-radius:14px;background:#08131eeb}
+.loader-emblem{display:block;width:44px;height:44px;margin:0 auto 13px;color:#c4f078}
+#pre .pre-label{color:#deeadf;line-height:1.2;letter-spacing:.31em;margin-bottom:16px}
+#pre .pre-track{position:relative;height:2px;background:#66806b}
+#pre.done{transition:none}
+.wordmark-ready #opening-title{opacity:0}
+.opening-scroll .cta-arrow{rotate:135deg}
+#grain,#cursor{display:none}
+@media (min-width:821px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .scene-rendered #grain,.scene-rendered #cursor.cursor-engaged{display:block}
+  #grain{opacity:.038}
+  .page .nav-link{display:grid;min-width:max-content;justify-items:center;align-items:center}
+  .page .nav-link span,.page .nav-link .alt{position:static;grid-area:1/1;display:block;transition:transform .42s var(--ease-out),opacity .3s}
+  .page .nav-link .alt{font-size:.8em;letter-spacing:.17em;opacity:0;transform:translateY(115%)!important}
+  .page .nav-link:is(:hover,:focus-visible) span:first-child{opacity:0;transform:translateY(-115%)!important}
+  .page .nav-link:is(:hover,:focus-visible) .alt{opacity:1;transform:none!important}
+}
+/* Shared CTA treatment. Contact fields and the submit button retain their existing rules. */
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a){
+  --mag-x:0px;--mag-y:0px;position:relative;isolation:isolate;overflow:hidden;
+  min-height:44px;display:inline-flex;align-items:center;gap:9px;
+  translate:var(--mag-x) var(--mag-y);transition:translate .23s var(--ease-out),box-shadow .25s,background-color .25s;
+}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(108deg,transparent 25%,#e6ffb22c 48%,transparent 74%);
+  transform:translateX(-110%);transition:transform .62s var(--ease-out)
+}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover::after{transform:translateX(110%)}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover{box-shadow:0 0 18px #c4f07824}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):active{translate:var(--mag-x) calc(var(--mag-y) + 1px)}
+.cta-arrow{flex:none;transition:transform .3s var(--ease-out)}
+:is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a):hover .cta-arrow{transform:translate(2px,-2px)}
+.opening-scroll,.story-services .arrowlink,.showcase a{padding-inline:10px;border-radius:6px}
+#ambience-toggle{
+  position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:57;width:44px;height:44px;padding:0;border:1px solid #658178;border-radius:50%;
+  color:#deeadf;background:#08151eee;place-items:center;cursor:pointer
+}
+#ambience-toggle:not([hidden]){display:grid}
+#ambience-toggle .sound-waves,#ambience-toggle[aria-pressed="true"] .sound-off{display:none}
+#ambience-toggle[aria-pressed="true"] .sound-waves{display:block}
+.sound-hint{
+  position:fixed;right:max(66px,calc(54px + env(safe-area-inset-right)));
+  bottom:max(22px,calc(10px + env(safe-area-inset-bottom)));z-index:57;
+  max-width:160px;padding:5px 9px;border:1px solid #49635a;border-radius:5px;
+  background:#08151eee;color:#deeadf;font-size:11px;line-height:1.3;text-align:right;pointer-events:none
+}
+.sound-hint[hidden]{display:none}
+.portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:none;border:0}
+.scene-active .page #portfolio>.floor-panel{width:min(62%,900px);background:none;border:0;box-shadow:none;padding:0}
+.scene-active .page #portfolio :is(.sec-head,.portfolio-head){background:#0a1720f2;border-radius:8px;padding:12px 16px}
+.portfolio-grid .showcase,.scene-active .page .portfolio-grid .showcase{
+  min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;
+  transform:none;background:transparent;border:1px solid #55716d;border-radius:9px;overflow:hidden;
+}
+.showcase-frame{
+  position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 56% 35%,#39545a,#0c1a24 72%)
+}
+.showcase-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#b2dacf23,transparent 40%,#0b162690);pointer-events:none}
+.showcase-silhouette{position:relative;width:36%;height:73%;border:1px solid #9abfb3;background:repeating-linear-gradient(0deg,#203845 0 9%,#9fc8b15c 10% 12%)}
+.showcase-dinetap .showcase-silhouette{border-radius:8px;width:36%;height:76%;box-shadow:0 0 0 3px #21393a;background:repeating-linear-gradient(0deg,#183a32 0 16%,#c9e9a77a 17% 21%)}
+.showcase-clinic .showcase-silhouette{width:67%;height:49%;border-radius:4px;background:repeating-linear-gradient(90deg,#20414c 0 13%,#547b8578 14% 16%)}
+.showcase-content{flex:1;padding:14px;background:#101e25f8}
+.showcase-content .status{color:#c4f078;font-size:.7rem;font-weight:700;letter-spacing:.07em}
+.showcase-content h3{margin:7px 0 0}
+.showcase-content p{font-size:.9rem}
+.showcase a{margin:9px -5px 0}
+.scene-rendered .showcase-frame[data-live-preview]{background:none}
+.scene-rendered .showcase-frame[data-live-preview] .showcase-silhouette{display:none}
+@media(max-width:900px){
+  .scene-active .page #portfolio>.floor-panel{width:100%}
+}
+@media(max-width:620px){
+  .portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:1fr}
+  .showcase-frame{aspect-ratio:16/8}
+}
+@media(prefers-reduced-motion:reduce){
+  #pre{display:none!important}
+  :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a),.cta-arrow{translate:none;transform:none;transition:none}
+  :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{display:none}
+}
+</style>
+<noscript><style>
+  #pre,#gl,#grain,.nav-burger,.peek-play{display:none!important}
+  [data-rv],.word,.mask-line>span{opacity:1!important;transform:none!important}
+  .hero,#gate,#pathways,#lessons,#eternity,#walkin{background-size:cover;background-position:center;background-repeat:no-repeat}
+  .hero{background-image:linear-gradient(90deg,rgba(5,7,10,.56),rgba(5,7,10,.18)),url('revoltz-assets/generated/city-hero.svg')}
+  #gate{background-image:linear-gradient(90deg,rgba(5,7,10,.79),rgba(5,7,10,.28)),url('revoltz-assets/generated/city-cafe.svg')}
+  #pathways{background-image:linear-gradient(90deg,rgba(5,7,10,.7),rgba(5,7,10,.2)),url('revoltz-assets/generated/city-clinic.svg')}
+  #lessons{background-image:linear-gradient(90deg,rgba(5,7,10,.76),rgba(5,7,10,.32)),url('revoltz-assets/generated/city-studio.svg')}
+  #eternity{background-image:linear-gradient(90deg,rgba(5,7,10,.7),rgba(5,7,10,.24)),url('revoltz-assets/generated/city-roof.svg')}
+  #walkin{background-image:linear-gradient(90deg,rgba(5,7,10,.84),rgba(5,7,10,.55)),url('revoltz-assets/generated/city-hero.svg')}
+  #contact-form .desk-submit{display:none!important}
+  .word-fb{display:block;position:absolute;left:0;right:0;bottom:16%;z-index:1;font:600 clamp(45px,13vw,210px)/.78 'Onest',system-ui,sans-serif;letter-spacing:-.035em;text-align:center;pointer-events:none;color:#dfe7e0}
+  @media(max-width:820px){.nav-links{position:absolute;top:var(--nav-h);left:0;right:0;bottom:auto;width:100%;padding:10px var(--pad);display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 20px;transform:none;opacity:1;visibility:visible;pointer-events:auto;background:#05070a;border:0}.nav-links .nav-link{width:auto;padding:6px 0;border:0;font-size:12px}.nav-links .alt{display:none}.hero-top{padding-top:calc(var(--nav-h) + 92px)}}
+</style></noscript>
+<style>
+/* Portfolio cover photos keep the existing frame treatment and add only a restrained image lift. */
+.showcase-frame .showcase-image{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.001);transition:transform .65s var(--ease-out)}
+.showcase-frame::after{z-index:2}
+.showcase:is(:hover,:focus-within) .showcase-image{transform:scale(1.045)}
+</style>
+</head>
+<body data-layout-hero="b" data-layout-story="b" data-layout-gallery="b"
+      data-layout-curriculum="b" data-layout-closing="b" data-layout-footer="b">
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div class="cur-dot" id="cursor" aria-hidden="true"></div>
+<span id="ambience-status" class="sound-hint" role="status" hidden>Tap anywhere for sound</span>
+<button type="button" id="ambience-toggle" aria-label="Turn ambience on" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-waves" d="M16 9c1.4 1.5 1.4 4.5 0 6m2-8c2.8 2.4 2.8 7.6 0 10"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg>
+</button>
+
+<!-- ============================================================ preloader -->
+
+
+<!-- ============================================================ nav -->
+
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="page" id="top">
+<main id="main" tabindex="-1">
+
+<!-- ============================================================ hero -->
+<section class="hero" id="hero" data-cam="0" aria-labelledby="opening-title">
+  <div class="opening-overlay">
+    <h1 id="opening-title">REVOLTZ</h1>
+    <p>Premium websites, software and AI tools for businesses.</p>
+
+    <a class="opening-scroll" href="#portfolio">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  </div>
+  <div id="pre" aria-hidden="true">
+    <div class="pre-in">
+      <svg class="loader-emblem" viewBox="0 0 48 48" fill="none"><path d="M24 4 44 15v18L24 44 4 33V15z" stroke="currentColor"/><path d="M15 34V14h13l6 5v5l-7 4 8 7M15 27h12" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="pre-label">REVOLTZ</div>
+      <span class="pre-track"><i id="pre-fill"></i></span>
+    </div>
+  </div>
+</section>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" data-cursor>
+    <span class="brand-tx"><b>REVOLTZ</b><i>SOFTWARE / WEBSITES / INDIA</i></span>
+  </a>
+  <nav class="nav-links" id="navlinks">
+    <a class="nav-link" href="#gate" data-cursor><span>Floors</span><span class="alt" aria-hidden="true">TOUR</span></a>
+    <a class="nav-link" href="#portfolio" data-cursor><span>Floors</span><span class="alt" aria-hidden="true">WORK</span></a>
+    <a class="nav-link" href="#faq"><span>Directory</span><span class="alt" aria-hidden="true">ANSWERS</span></a>
+    <a class="nav-link" href="#walkin"><span>Exit</span><span class="alt" aria-hidden="true">TALK</span></a>
+    <a class="nav-link" href="#eternity" data-cursor><span>Rooftop</span><span class="alt" aria-hidden="true">VIEW</span></a>
+  </nav>
+  <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>
+</header>
+
+<section class="sec story-section" id="what-we-do" data-cam="1" aria-labelledby="story-title">
+  <div class="story-panel">
+    <p class="chapter-label" data-rv="fade">Lobby / Reception</p>
+    <h2 id="story-title" class="display h-sec" data-rv="up">Welcome to the Revoltz building.</h2>
+    <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, then leave a note at the front desk.</p>
+    <div class="story-services">
+      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Simpler appointment booking for clinics. ClinicTap is in early access; join the waitlist to hear when it is ready.</p><a class="arrowlink" data-wa href="https://wa.me/917709921427">Join the waitlist <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
+      <article id="lessons" data-rv="up"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary>Website design directions</summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ chapter I -->
+<section class="sec story-section" id="gate" data-cam="2" aria-labelledby="dinetap-title">
+  <div class="story-panel offer-panel">
+    <p class="chapter-label" data-rv="fade">Floor 01 / DineTap café</p>
+    <h2 id="dinetap-title" class="display h-sec" data-rv="up">DineTap floor: QR menu + table ordering for Indian cafés</h2>
+    <p class="offer-price" data-rv="up"><strong>₹999/month.</strong> Zero commission on orders.</p>
+    <p class="story-lead" data-rv="up">ClinicTap keeps the visit moving from reception to appointment without the usual friction.</p>
+    <a class="sales-button" href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-rv="up">Try the menu demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  </div>
+</section>
+
+<section class="sec story-section" id="how-it-works" data-cam="3" aria-labelledby="steps-title">
+  <div class="story-panel">
+    <p class="chapter-label" data-rv="fade">Floor 02 / ClinicTap reception</p>
+    <h2 id="steps-title" class="display h-sec" data-rv="up">A calmer clinic front desk.</h2>
+    <ol class="story-steps">
+      <li data-rv="up"><h3>Scan the table QR</h3><p>Guests open your menu by scanning the code at their table.</p></li>
+      <li data-rv="up"><h3>Order from your phone</h3><p>Guests choose their items and place an order from the menu.</p></li>
+      <li data-rv="up"><h3>Kitchen gets the ticket</h3><p>The kitchen receives the order with the table details.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ portfolio -->
+<section class="sec portfolio-sec" id="portfolio" data-cam="4" aria-labelledby="portfolio-title">
+  <div class="floor-panel">
+  <div class="sec-head" data-rv="fade"><span class="k"><b>01A</b> — Portfolio</span><span class="rule"></span><span class="k">PRODUCT FLOORS / REAL WORK</span></div>
+  <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">Each floor is a real product, trial, demo, or work sample — clearly labelled.</p></div>
+  <div class="portfolio-grid">
+    <article class="portfolio-item showcase" data-rv="up" data-view="0" tabindex="0" role="button" aria-label="Preview the Revoltz site work sample">
+      <div class="showcase-frame showcase-site" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open work sample <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="1" tabindex="0" role="button" aria-label="Preview the Chai Cafe DineTap live trial">
+      <div class="showcase-frame showcase-dinetap" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-dinetap.jpg" alt="DineTap landing page" loading="lazy" width="1440" height="900"></div>
+      <div class="showcase-content"><span class="status">live trial</span><h3>Chai Cafe</h3><p>Nandurbar QR menu trial with 126 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener" data-cursor>Open live trial <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="2" tabindex="0" role="button" aria-label="Preview the Cafe Chaska DineTap demo">
+      <div class="showcase-frame showcase-dinetap" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">demo</span><h3>Cafe Chaska</h3><p>DineTap demo menu with about 62 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-cursor>Open demo menu <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="3" tabindex="0" role="button" aria-label="Preview the ClinicTap appointment demo">
+      <div class="showcase-frame showcase-clinic" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-clinictap.jpg" alt="ClinicTap landing page" loading="lazy" width="1440" height="900"></div>
+      <div class="showcase-content"><span class="status">demo</span><h3>ClinicTap</h3><p>Clinic appointment demo.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+  </div>
+  </div>
+</section>
+
+<!-- ============================================================ chapter II -->
+
+
+<!-- ============================================================ chapter III -->
+
+
+<!-- ============================================================ chapter IV -->
+<section class="sec fin" id="eternity" data-cam="5">
+  <!-- foreground: the closing horizon: hill, ruins, grass, and the last branch -->
+  <div class="fg city-foreground" data-fg="eternity" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
+  <div class="floor-panel">
+  <div class="eyebrow" data-rv="fade">Rooftop / Chapter 04 — Pricing &amp; contact</div>
+  <h2 class="display" data-rv="up">The rooftop view.</h2>
+  <div class="pricing-scene" data-rv="up">
+    <div><span>01 / WEBSITE</span><strong>₹4,999</strong><small>one-time build</small><p>Care plan ₹399/month</p></div>
+    <div><span>02 / AI AUTOMATION</span><strong>₹2,999</strong><small>setup</small><p>₹499/month</p></div>
+  </div>
+  <!-- TODO: Verify whether the introductory setup discount is still available. -->
+  <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><span>Talk on WhatsApp</span><svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  </div>
+</section>
+
+<!-- Final chapter: the visitor arrives at the building's front desk. -->
+<section class="sec story-section" id="faq" data-cam="6" aria-labelledby="faq-title">
+  <div class="story-panel">
+    <p class="chapter-label" data-rv="fade">Lobby directory / FAQ</p>
+    <h2 id="faq-title" class="display h-sec" data-rv="up">Questions before you leave.</h2>
+    <div class="story-faq" data-rv="up">
+      <details><summary>How much does DineTap cost?</summary><p>₹999 per month.</p></details>
+      <details><summary>Does DineTap charge commission?</summary><p>There is zero commission on orders.</p></details>
+      <details><summary>What does DineTap include?</summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
+      <!-- TODO: Verify setup fees, taxes, payment options and any hardware requirements before publishing answers. -->
+    </div>
+  </div>
+</section>
+
+<section class="sec walkin" id="walkin" data-cam="7">
+  <div class="walkin-inner">
+    <div class="walkin-copy"><span class="eyebrow">Exit / Front desk</span><h2 class="display" data-rv="up">Leave a note before you go.</h2><p>This is the front desk of Revoltz. Tell us what you are building before you leave the building.</p></div>
+    <div class="front-desk">
+      <h3>Start a conversation.</h3><p>Share a little about your business and we will get back to you.</p>
+      <form id="contact-form">
+        <div class="desk-fields">
+          <label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Business <input name="business" autocomplete="organization" required maxlength="160"></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>WhatsApp number (optional) <input name="whatsapp" type="tel" autocomplete="tel" maxlength="30"></label>
+          <label class="wide">What can we help with? <select name="service"><option value="">Choose a service</option><option>DineTap - QR menu &amp; ordering</option><option>ClinicTap - early access</option><option>Website design &amp; development</option><option>AI automation</option><option>Not sure - just say hi</option></select></label>
+          <label class="wide">Message <textarea name="message" required maxlength="3000"></textarea></label>
+          <label class="trap" aria-hidden="true">Leave this empty <input name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button class="desk-submit" type="submit">Send request</button>
+        <noscript><p class="desk-status">To send your request, <a href="https://wa.me/917709921427">talk on WhatsApp</a>.</p></noscript>
+        <p class="desk-status" id="desk-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================ footer -->
+<footer class="foot" data-cam="8">
+  <!-- foreground: one planting along the lower edge of the colophon -->
+  <div class="fg city-foreground" data-fg="foot" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
+  <div class="foot-grid">
+    <div class="foot-brand"><p><strong>REVOLTZ.</strong><br>Independent software, built in India.</p></div>
+    <div><h3>Products</h3><ul><li><a href="https://dinetap.revoltz.cc/" target="_blank" rel="noopener">DineTap</a></li><li><a href="#pathways">ClinicTap</a></li></ul></div>
+    <div><h3>Explore</h3><ul><li><a href="#lessons">Websites</a></li><li><a href="#eternity">Pricing</a></li></ul></div>
+    <div><h3>Contact</h3><ul><li><a data-wa href="https://wa.me/917709921427">WhatsApp ↗</a></li></ul></div>
+  </div>
+  <div class="foot-base"><span>© 2026 Revoltz AI</span><span>Built in India</span><span>Software · Websites · Automation</span></div>
+</footer>
+
+</div><!-- /.page -->
+
+<!-- The near plane of the active chapter is parked here rather than inside its
+     section: .page is a stacking context at z-index 10, so nothing living in it
+     can rise past the nav. #fg-sky sits above the whole layout instead. -->
+<div id="fg-sky" aria-hidden="true"></div>
+
+
+<script>
+// Revoltz WhatsApp contact; update this single constant to change every WhatsApp CTA.
+const WHATSAPP_NUMBER = "917709921427";
+document.querySelectorAll('[data-wa]').forEach(a => { a.href = `https://wa.me/${WHATSAPP_NUMBER}`; a.target = '_blank'; a.rel = 'noopener'; });
+// Production base and request contract ported from the public Revoltz audit form bundle.
+const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
+(function wireContactForm() {
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('desk-status');
+  const button = form.querySelector('button[type="submit"]');
+  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}`;
+  function showError(message) {
+    status.replaceChildren(document.createTextNode(message + ' '));
+    const link = document.createElement('a');
+    link.href = whatsapp; link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = 'Talk on WhatsApp'; status.append(link);
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity() || button.disabled) return;
+    // The hidden field must never reach the API; a bot submission looks successful.
+    if (form.elements.company_website.value) { form.reset(); status.textContent = 'Request received - we\'ll reply on WhatsApp or email.'; return; }
+    const name = form.elements.name.value.trim();
+    const business = form.elements.business.value.trim();
+    const email = form.elements.email.value.trim();
+    const service = form.elements.service.value || 'Not sure - just say hi';
+    const note = form.elements.message.value.trim();
+    const number = form.elements.whatsapp.value.trim();
+    const message = note + (number ? `\nWhatsApp number: ${number}` : '');
+    if (!name || !business || !email || !note || message.length > 3000) {
+      showError(message.length > 3000 ? 'Please shorten your message to include your WhatsApp number.' : 'Please complete the required fields.');
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Sending... first message after idle can take up to a minute';
+    const timeoutMs = 120_000;
+    let timeoutId;
+    let signal;
+    try {
+      if (typeof AbortSignal.timeout === 'function') {
+        signal = AbortSignal.timeout(timeoutMs);
+      } else {
+        const controller = new AbortController();
+        signal = controller.signal;
+        timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      }
+      const response = await fetch(AUDIT_API_BASE_URL + '/api/audit/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal,
+        body: JSON.stringify({ name, business, email, service, message })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.received !== true) {
+        console.warn('[REVOLTZ audit form] Submission rejected:', response.status, data.error || 'No server error details.');
+        throw response.status === 429
+          ? new Error('We have received several requests from this connection. Please try again later.')
+          : new Error('The enquiry form is temporarily unavailable.');
+      }
+      form.reset(); status.textContent = "Request received - we'll reply on WhatsApp or email.";
+    } catch (error) {
+      console.warn('[REVOLTZ audit form] Request failed:', error);
+      const known = error.message === 'We have received several requests from this connection. Please try again later.' ||
+        error.message === 'The enquiry form is temporarily unavailable.';
+      showError(signal?.aborted
+        ? 'The request took too long and may not have reached us. Please try once more, or contact us directly.'
+        : known ? error.message
+        : 'We could not confirm your request was received. Please try again, or contact us directly.');
+    } finally {
+      clearTimeout(timeoutId);
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+<script>
+(() => {
+  const fail = () => {
+    document.documentElement.classList.add('no-webgl');
+    document.getElementById('pre').classList.add('done');
+    document.dispatchEvent(new Event('revoltz-static'));
+  };
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextCtor) {
+    const toggle = document.getElementById('ambience-toggle');
+    const status = document.getElementById('ambience-status');
+    const AUDIO_URL = 'revoltz-assets/ambience.mp3';
+    let context, gain, source, started = false, starting = false, muted = false, stopped = false;
+    const loadAudio = async () => {
+      const response = await fetch(AUDIO_URL);
+      if (!response.ok) throw new Error('Audio file unavailable');
+      return response.arrayBuffer();
+    };
+    const audioData = loadAudio().catch(() => null);
+    function syncUi() {
+      if (stopped) return;
+      const audible = started && !muted && context?.state === 'running';
+      toggle.setAttribute('aria-pressed', String(audible));
+      toggle.setAttribute('aria-label', audible ? 'Mute ambience' : 'Turn ambience on');
+      status.textContent = audible ? 'Sound on' : started ? 'Sound off' : 'Tap anywhere for sound';
+    }
+    function level(seconds) {
+      if (!gain || !context) return;
+      const now = context.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(muted ? 0 : .46, now + seconds);
+      syncUi();
+    }
+    function removeGestures() {
+      document.removeEventListener('pointerdown', onGesture, true);
+      document.removeEventListener('click', onGesture, true);
+      document.removeEventListener('keydown', onGesture, true);
+    }
+    function showUnavailable() {
+      stopped = true;
+      removeGestures();
+      toggle.hidden = true;
+      status.hidden = false;
+      status.textContent = 'Sound unavailable';
+      if (source) { try { source.stop(); } catch {} source.disconnect(); }
+      if (context) { context.onstatechange = null; context.close().catch(() => {}); }
+    }
+    async function startAmbience() {
+      if (stopped || started || starting) return;
+      starting = true;
+      toggle.hidden = false;
+      status.hidden = false;
+      status.textContent = 'Starting sound…';
+      try {
+        // Unlock the context synchronously within the first user gesture.
+        context = new AudioContextCtor();
+        const unlocked = context.resume();
+        let data = await audioData;
+        if (!data) data = await loadAudio();
+        await unlocked;
+        const buffer = await context.decodeAudioData(data.slice(0));
+        gain = context.createGain();
+        gain.gain.value = 0;
+        gain.connect(context.destination);
+        source = context.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(gain);
+        source.start();
+        started = true;
+        context.onstatechange = syncUi;
+        level(.9);
+        removeGestures();
+      } catch {
+        showUnavailable();
+      } finally {
+        starting = false;
+      }
+    }
+    function onGesture(event) {
+      if (event.target.closest?.('#ambience-toggle')) return;
+      startAmbience();
+    }
+    toggle.addEventListener('click', () => {
+      if (!started) { startAmbience(); return; }
+      muted = context.state === 'running' && !muted;
+      if (!muted && context.state !== 'running') context.resume().then(() => level(.3)).catch(showUnavailable);
+      else level(.3);
+    });
+    document.addEventListener('pointerdown', onGesture, true);
+    document.addEventListener('click', onGesture, true);
+    document.addEventListener('keydown', onGesture, true);
+    audioData.then(data => {
+      if (!stopped && data) { toggle.hidden = false; status.hidden = false; syncUi(); }
+    });
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('nogl') === '1') {
+    fail();
+    return;
+  }
+  // Leave a full rendering opportunity for the poster and opening copy.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const runtime = document.createElement('script');
+    runtime.src = 'revoltz-assets/three.min.js';
+    const watchdog = setTimeout(() => {
+      window.__revoltzLoaderTimedOut = true;
+      if (window.__revoltzFallback) window.__revoltzFallback(new Error('Scene startup timed out'));
+      else fail();
+    }, 6500);
+    window.__revoltzLoaderTimeout = watchdog;
+    const loadFailed = () => { clearTimeout(watchdog); fail(); };
+    runtime.onerror = loadFailed;
+    runtime.onload = () => {
+      if (window.__revoltzLoaderTimedOut) return;
+      const scene = document.createElement('script');
+      scene.src = 'revoltz-assets/cinematic.js';
+      scene.onerror = loadFailed;
+      document.head.append(scene);
+    };
+    document.head.append(runtime);
+  }));
+})();
+</script>
+<script src="revoltz-assets/lenis.min.js"></script>
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const targetIds = new Set(['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons']);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const makeScroller = () => !motion.matches && window.Lenis ? new window.Lenis({autoRaf:true,duration:1.08,lerp:0,smoothWheel:true}) : null;
+  let scroller = makeScroller();
+  motion.addEventListener('change', () => { scroller?.destroy(); scroller = makeScroller(); });
+  let ready = false, pending = location.hash, pendingBehavior = 'auto';
+  const measureHeader = () => {
+    const height = Math.ceil(nav?.getBoundingClientRect().height || 0);
+    document.documentElement.style.setProperty('--sticky-header-height', height + 'px');
+    return height;
+  };
+  const alignHash = (behavior) => {
+    const id = (location.hash || pending || '').slice(1);
+    if (!targetIds.has(id)) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    measureHeader();
+    const top = id === 'top' ? 0 : Math.max(0, target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-header-height')) || 0) - 8);
+    if (scroller) scroller.scrollTo(top, { immediate: behavior !== 'smooth', duration: 1.08 });
+    else scrollTo({ top, behavior: motion.matches ? 'auto' : behavior });
+  };
+  const settle = () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      ready = true;
+      alignHash(pendingBehavior);
+      pending = '';
+    }, 80)));
+  };
+  document.addEventListener('revoltz-rendered', settle, { once: true});
+  document.addEventListener('revoltz-static', settle, { once: true});
+  if (document.documentElement.classList.contains('no-webgl')) settle();
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!targetIds.has(hash.slice(1))) return;
+    event.preventDefault();
+    pending = hash; pendingBehavior = ready ? 'smooth' : 'auto';
+    history.pushState(null, '', hash);
+    if (ready) alignHash('smooth');
+  });
+  addEventListener('hashchange', () => {
+    // Back and forward use the browser's restored position, without an old inertia target.
+    pending = location.hash; pendingBehavior = 'auto';
+    if (ready) requestAnimationFrame(() => { scroller?.reset(); if (pending) alignHash('auto'); });
+  }, { passive: true });
+  addEventListener('resize', () => { measureHeader(); }, { passive: true });
+  measureHeader();
+})();
+</script>
+</body>
+</html>
