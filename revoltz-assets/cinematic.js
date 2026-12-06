@@ -908,7 +908,8 @@ function buildCards() {
   const defs = [
     { p: [27, 18, 53], t: [0, 23, -31], fov: 40 },
     { p: [-5, 8.77, -26.8], t: [2.4, 8.48, -40], fov: 59 },
-    { p: [-5.2, 2.4, -27], t: [2.2, 2.05, -39], fov: 59 }
+    { p: [-5.2, 2.4, -27], t: [2.2, 2.05, -39], fov: 59 },
+    { p: [4.2, 2.8, -28], t: [1.8, 2.3, -39], fov: 59 }
   ];
   $$('[data-view]').forEach(el => {
     const d = defs[+el.dataset.view]; if (!d) return;
@@ -918,8 +919,28 @@ function buildCards() {
     c.layers.set(0);
     c.userData = { home: c.position.clone(), look: new THREE.Vector3(d.t[0], d.t[1], d.t[2]), push: 0, want: 0 };
     CARDS.push({ cam: c, el: el.querySelector('[data-frame]') || el, rect: null });
-    el.addEventListener('mouseenter', () => c.userData.want = 1);
-    el.addEventListener('mouseleave', () => c.userData.want = 0);
+    let previewTimer = 0;
+    const preview = on => {
+      c.userData.want = on ? 1 : 0;
+      el.classList.toggle('previewing', on);
+    };
+    el.addEventListener('mouseenter', () => preview(true));
+    el.addEventListener('mouseleave', () => preview(false));
+    el.addEventListener('focus', () => preview(true));
+    el.addEventListener('blur', () => preview(false));
+    el.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') {
+        preview(true);
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => preview(false), 900);
+      }
+    }, { passive: true });
+    el.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        preview(!c.userData.want);
+      }
+    });
   });
 }
 /* A render target keeps its own viewport/scissor — renderer.setScissor()
@@ -1161,7 +1182,7 @@ function frame(now) {
   render();
   if (!revealed) {
     revealed = true;
-    document.body.classList.add('scene-rendered', 'wordmark-live');
+    document.body.classList.add('scene-rendered', 'wordmark-live', 'wordmark-ready');
     document.dispatchEvent(new Event('revoltz-rendered'));
     preEl.classList.add('done');
     clearTimeout(watchdog);
@@ -1550,7 +1571,7 @@ const JOBS = [
   ['Filling the air', () => { buildWordmark(); if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
   ['Finishing the frame', () => {
     initPost();
-    if (desktopEffects) buildCards();
+    if (cardEffects) buildCards();
     measure();
     if (WANT_SHADOW && WORLD.key) { WORLD.key.shadow.autoUpdate = false; WORLD.key.shadow.needsUpdate = true; }
   }]
@@ -1558,6 +1579,7 @@ const JOBS = [
 
 let revealed = false, failed = false, watchdog = 0;
 const desktopEffects = !REDUCE && matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)').matches;
+const cardEffects = !REDUCE && matchMedia('(min-width:621px)').matches;
 function boot() {
   // A stalled font promise, scene job, or first frame must never hold the page hostage.
   watchdog = window.__revoltzLoaderTimeout;

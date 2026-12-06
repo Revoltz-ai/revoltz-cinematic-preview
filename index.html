@@ -907,7 +907,7 @@ body.scene-active .page section.sec[data-cam]{
 #pre .pre-label{color:#deeadf;line-height:1.2;letter-spacing:.31em;margin-bottom:16px}
 #pre .pre-track{position:relative;height:2px;background:#66806b}
 #pre.done{transition:none}
-.wordmark-live #opening-title{opacity:0}
+.wordmark-ready #opening-title{opacity:0}
 .opening-scroll .cta-arrow{rotate:135deg}
 #grain,#cursor{display:none}
 @media (min-width:821px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -1011,14 +1011,18 @@ body.scene-active .page section.sec[data-cam]{
 <!-- ============================================================ nav -->
 
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <div class="page" id="top">
+<main id="main" tabindex="-1">
 
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0" aria-labelledby="opening-title">
   <div class="opening-overlay">
     <h1 id="opening-title">REVOLTZ</h1>
-    <p>Independent software, built in India.</p>
-    <a class="opening-scroll" href="#what-we-do">Scroll to explore <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <p>QR menus + table ordering for cafes, built with DineTap.</p>
+
+    <a class="opening-scroll" href="#gate">See DineTap in action <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
   <div id="pre" aria-hidden="true">
     <div class="pre-in">
@@ -1062,7 +1066,7 @@ body.scene-active .page section.sec[data-cam]{
     <h2 id="dinetap-title" class="display h-sec" data-rv="up">QR menu + table ordering for Indian cafés</h2>
     <p class="offer-price" data-rv="up"><strong>₹999/month.</strong> Zero commission on orders.</p>
     <p class="story-lead" data-rv="up">Guests scan, browse and order from their phones. You stay in control of the menu and the service.</p>
-    <a class="sales-button" href="https://dinetap.revoltz.cc" target="_blank" rel="noopener" data-rv="up">Try the menu demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <a class="sales-button" href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-rv="up">Try the menu demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
 </section>
 
@@ -1078,22 +1082,26 @@ body.scene-active .page section.sec[data-cam]{
 </section>
 
 <!-- ============================================================ portfolio -->
-<section class="sec portfolio-sec" id="portfolio" data-cam="4">
+<section class="sec portfolio-sec" id="portfolio" data-cam="4" aria-labelledby="portfolio-title">
   <div class="floor-panel">
   <div class="sec-head" data-rv="fade"><span class="k"><b>01A</b> — Portfolio</span><span class="rule"></span><span class="k">REAL WORK / HONEST LABELS</span></div>
-  <div class="portfolio-head"><h2 class="display h-sec" data-rv="up">Things we have put in the world.</h2><p class="body-lg" data-rv="up">A small, honest showcase of work that is live, in demo, or this site itself. No invented case studies.</p></div>
+  <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Things we have put in the world.</h2><p class="body-lg" data-rv="up">A small, honest showcase of work that is live, in demo, or this site itself. No invented case studies.</p></div>
   <div class="portfolio-grid">
-    <article class="portfolio-item showcase" data-rv="up" data-view="0">
+    <article class="portfolio-item showcase" data-rv="up" data-view="0" tabindex="0" role="button" aria-label="Preview the Revoltz site work sample">
       <div class="showcase-frame showcase-site" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
-      <div class="showcase-content"><span class="status">WORK SAMPLE</span><h3>This site</h3><p>Cinematic 3D experience.</p></div>
+      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open work sample <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
-    <article class="portfolio-item showcase" data-rv="up" data-view="1">
+    <article class="portfolio-item showcase" data-rv="up" data-view="1" tabindex="0" role="button" aria-label="Preview the Chai Cafe DineTap live trial">
       <div class="showcase-frame showcase-dinetap" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
-      <div class="showcase-content"><span class="status">LIVE</span><h3>DineTap</h3><p>QR menu &amp; ordering.</p><a href="https://dinetap.revoltz.cc" target="_blank" rel="noopener" data-cursor>Open DineTap <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      <div class="showcase-content"><span class="status">live trial</span><h3>Chai Cafe</h3><p>Nandurbar QR menu trial with 126 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener" data-cursor>Open live trial <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
-    <article class="portfolio-item showcase" data-rv="up" data-view="2">
+    <article class="portfolio-item showcase" data-rv="up" data-view="2" tabindex="0" role="button" aria-label="Preview the Cafe Chaska DineTap demo">
+      <div class="showcase-frame showcase-dinetap" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
+      <div class="showcase-content"><span class="status">demo</span><h3>Cafe Chaska</h3><p>DineTap demo menu with about 62 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-cursor>Open demo menu <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+    </article>
+    <article class="portfolio-item showcase" data-rv="up" data-view="3" tabindex="0" role="button" aria-label="Preview the ClinicTap appointment demo">
       <div class="showcase-frame showcase-clinic" data-frame aria-hidden="true"><span class="showcase-silhouette"></span></div>
-      <div class="showcase-content"><span class="status">IN DEVELOPMENT</span><h3>ClinicTap</h3><p>Clinic appointment booking.</p></div>
+      <div class="showcase-content"><span class="status">demo</span><h3>ClinicTap</h3><p>Clinic appointment demo.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
   </div>
   </div>
@@ -1156,6 +1164,8 @@ body.scene-active .page section.sec[data-cam]{
     </div>
   </div>
 </section>
+
+</main>
 
 <!-- ============================================================ footer -->
 <footer class="foot" data-cam="8">
@@ -1264,78 +1274,65 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     fail();
     return;
   }
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (Audio) {
+  const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+  if (AudioContextCtor) {
     const toggle = document.getElementById('ambience-toggle');
-    let context, gain, ready = false, muted = false, started = false, stopped = false;
+    const status = document.getElementById('ambience-status');
+    const AUDIO_URL = 'revoltz-assets/ambience.mp3';
+    let context, gain, buffer, source, muted = false, started = false, stopped = false, probeFailed = false;
 
+    function showUnavailable() {
+      toggle.hidden = true;
+      status.textContent = 'audio unavailable';
+      setTimeout(() => { status.textContent = ''; }, 2400);
+    }
     function level(seconds) {
       toggle.setAttribute('aria-pressed', String(muted));
-      if (!gain) return;
+      if (!gain || !context) return;
       const now = context.currentTime;
       gain.gain.cancelScheduledValues(now);
       gain.gain.setValueAtTime(gain.gain.value, now);
       gain.gain.linearRampToValueAtTime(muted ? 0 : .24, now + seconds);
+      toggle.setAttribute('aria-label', muted ? 'Unmute ambience' : 'Mute ambience');
     }
-
     function stopAmbience() {
       if (stopped) return;
       stopped = true;
       toggle.hidden = true;
-      document.removeEventListener('click', activate, true);
+      if (source) { try { source.stop(); } catch {} source.disconnect(); }
       if (context) context.close().catch(() => {});
     }
+    const audioData = fetch(AUDIO_URL, { cache: 'no-store' }).then(response => {
+      if (!response.ok) return null;
+      return response.arrayBuffer();
+    }).catch(() => { probeFailed = true; return null; });
 
     async function startAmbience() {
-      if (!context || !ready || started || stopped) return;
-      started = true;
+      if (stopped || started) return;
       try {
-        const response = await fetch('revoltz-assets/ambience.mp3');
-        if (!response.ok) return stopAmbience();
-        const original = await context.decodeAudioData(await response.arrayBuffer());
-        if (stopped) return;
-        const overlap = Math.min(Math.floor(original.sampleRate * .075), Math.floor(original.length / 4));
-        const length = original.length - overlap;
-        const loop = context.createBuffer(original.numberOfChannels, length, original.sampleRate);
-        for (let ch = 0; ch < original.numberOfChannels; ch++) {
-          const samples = original.getChannelData(ch);
-          const joined = loop.getChannelData(ch);
-          joined.set(samples.subarray(0, length));
-          for (let i = 0; i < overlap; i++) {
-            const mix = i / overlap;
-            joined[i] = samples[length + i] * (1 - mix) + samples[i] * mix;
-          }
-        }
+        const data = await audioData;
+        if (!data) throw new Error('audio file unavailable');
+        context = new AudioContextCtor();
+        await context.resume();
+        buffer = await context.decodeAudioData(data.slice(0));
         gain = context.createGain();
         gain.gain.value = 0;
         gain.connect(context.destination);
-        const source = context.createBufferSource();
-        source.buffer = loop;
-        source.loop = true;
-        source.connect(gain);
-        source.start();
-        level(1.5);
+        source = context.createBufferSource();
+        source.buffer = buffer; source.loop = true; source.connect(gain); source.start();
+        started = true; level(1.5);
       } catch {
         stopAmbience();
+        showUnavailable();
       }
     }
-
-    function activate() {
-      if (stopped || context) return;
-      try {
-        context = new Audio();
-        context.resume().then(startAmbience, stopAmbience);
-      } catch {
-        stopAmbience();
-      }
-    }
-    document.addEventListener('click', activate, { capture: true, once: true });
-    toggle.addEventListener('click', () => { muted = !muted; level(.25); });
+    toggle.addEventListener('click', () => {
+      if (!started) { startAmbience(); return; }
+      muted = !muted; level(.25);
+    });
     document.addEventListener('revoltz-rendered', () => {
-      if (stopped) return;
-      ready = true;
-      toggle.hidden = false;
-      startAmbience();
+      if (stopped || probeFailed) return;
+      audioData.then(data => { if (data && !stopped) toggle.hidden = false; });
     }, { once: true });
     document.addEventListener('revoltz-static', stopAmbience, { once: true });
   }
@@ -1360,6 +1357,52 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     };
     document.head.append(runtime);
   }));
+})();
+</script>
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const targetIds = new Set(['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons']);
+  let ready = false, pending = location.hash, pendingBehavior = 'auto';
+  const measureHeader = () => {
+    const height = Math.ceil(nav?.getBoundingClientRect().height || 0);
+    document.documentElement.style.setProperty('--sticky-header-height', height + 'px');
+    return height;
+  };
+  const alignHash = (behavior) => {
+    const id = (location.hash || pending || '').slice(1);
+    if (!targetIds.has(id)) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    measureHeader();
+    const top = Math.max(0, target.getBoundingClientRect().top + scrollY - (id === 'top' ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-header-height')) || 0) + 8));
+    scrollTo({ top, behavior });
+  };
+  const settle = () => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+      ready = true;
+      alignHash(pendingBehavior);
+      pending = '';
+    }, 80)));
+  };
+  document.addEventListener('revoltz-rendered', settle, { once: true});
+  document.addEventListener('revoltz-static', settle, { once: true});
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (!targetIds.has(hash.slice(1))) return;
+    event.preventDefault();
+    pending = hash; pendingBehavior = ready ? 'smooth' : 'auto';
+    history.pushState(null, '', hash);
+    if (ready) alignHash('smooth');
+  });
+  addEventListener('hashchange', () => {
+    pending = location.hash; pendingBehavior = 'smooth';
+    if (ready) alignHash('smooth');
+  }, { passive: true });
+  addEventListener('resize', () => { measureHeader(); }, { passive: true });
+  measureHeader();
 })();
 </script>
 </body>
