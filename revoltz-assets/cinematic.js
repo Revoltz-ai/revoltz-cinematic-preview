@@ -87,15 +87,17 @@ const HI = qs('q', MOBILE || LOW_MEMORY ? 'low' : 'high');
 const LOW = HI === 'low';
 const WANT_POST    = qs('post', LOW ? '0' : '1') !== '0';
 const WANT_SHADOW  = qs('shadow', LOW ? '0' : '1') !== '0';
-const DPR_CAP      = Math.min(1.5, Math.max(.75, qn('dpr', LOW || LOW_MEMORY ? 1.25 : 1.8) || 1));
+const DPR_CAP      = Math.min(2, Math.max(.75, qn('dpr', LOW || LOW_MEMORY ? 1.25 : 1.8) || 1));
 /* the renderer trades resolution for frame rate on its own — the scene is
    fill-bound (five big alpha-blended veils plus a bloom chain), so pixels
    are the only knob worth turning on unknown hardware */
-const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
+const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0', post: WANT_POST, shadows: WANT_SHADOW, simplified: false };
 
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
-  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !LOW && !WANT_POST, alpha: false, powerPreference: LOW ? 'low-power' : 'high-performance' });
+  const webgl2 = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: LOW ? 'low-power' : 'high-performance' });
+  if (!webgl2) throw new Error('WebGL2 unavailable');
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, context: webgl2, antialias: false, alpha: false, powerPreference: LOW ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
   /* updateStyle stays on: the stylesheet sizes the canvas at 100% of the
      initial containing block, which is the very box that runs wide on a
@@ -551,7 +553,7 @@ function renderPost() {
 }
 
 /* ================================================= 8 · the camera rig */
-const FLOOR_NAMES = ['LOBBY / RECEPTION', 'DINETAP CAFE', 'CLINICTAP CLINIC', 'WEB DESIGN STUDIO', 'ROOFTOP / PRICING', 'BUILDING DIRECTORY', 'EXIT / FRONT DESK'];
+const FLOOR_NAMES = ['GROUND / RECEPTION', '01 / DineTap', '02 / ClinicTap', '03 / WEB DESIGN STUDIO', '04 / ROOFTOP / PRICING', 'BUILDING DIRECTORY', 'EXIT / FRONT DESK'];
 const FLOOR_HEIGHT = 6.4;
 const SHAFT_X = -9.7;
 const SHAFT_Z = -25.2;
@@ -908,6 +910,17 @@ function wireCursor() {
   addEventListener('pagehide', () => cancelAnimationFrame(cursorFrame));
 }
 
+function wireSpotlights() {
+  if (REDUCE || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  $$('.portfolio-item,.pricing-scene>div').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', ((event.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      card.style.setProperty('--spot-y', ((event.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    }, { passive: true });
+  });
+}
+
 function makeGrain() {
   const S = 180, c = cvs(S, S), x = c.getContext('2d');
   const im = x.createImageData(S, S), d = im.data, r = mulberry32(9);
@@ -1043,7 +1056,7 @@ function renderCards(rt) {
     /* a card carrying cloth has no background left of its own, so the blit
        would show through the fabric's rounded corners and past its edges */
     if (C.el.classList.contains('on-cloth')) continue;
-    if (!WANT_POST) {                              /* debug path: straight in */
+    if (!PERF.post) {                              /* direct path: straight in */
       setRegion(rt, r.left, vpH() - r.bottom, r.width, r.height);
       renderer.clear(true, true, false);
       aimCard(C, r.width / r.height);
@@ -1073,14 +1086,17 @@ function renderCards(rt) {
 let running = false, tPrev = 0, clock = 0, fadeIn = 0;
 const INTRO = { t0: 0 };
 
+let resizePending = false, lastResizeW = 0, lastResizeH = 0, lastResizeScale = 0;
 function resize() {
   const w = vpW(), h = vpH();
+  if (w === lastResizeW && h === lastResizeH && PERF.scale === lastResizeScale) return;
+  lastResizeW = w; lastResizeH = h; lastResizeScale = PERF.scale;
   document.documentElement.style.setProperty('--vw', w + 'px');
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP) * PERF.scale);
   renderer.setSize(w, h, true);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const pw = renderer.domElement.width, ph = renderer.domElement.height;
-  if (WANT_POST && POST.scene) {
+  if (PERF.post && POST.scene) {
     POST.scene.setSize(pw, ph);
     POST.comp.uniforms.uRes.value.set(pw, ph);
     let lw = Math.max(2, pw >> 1), lh = Math.max(2, ph >> 1);
@@ -1092,12 +1108,14 @@ function resize() {
     if (POST.scene.samples !== want) { POST.scene.samples = want; POST.scene.dispose(); }
   }
   CARDS.forEach(C => { C.dirty = true; });
-  if (WANT_SHADOW && WORLD.key) WORLD.key.shadow.needsUpdate = true;
+  if (PERF.shadows && WORLD.key) WORLD.key.shadow.needsUpdate = true;
   if (WORLD.embers) WORLD.embers.material.uniforms.uSize.value = h * renderer.getPixelRatio() * .5;
   if (WISP.mesh) WISP.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();
   layoutWord();
   measure();
 }
+function scheduleResize() { resizePending = true; }
+function applyResize() { if (resizePending) { resizePending = false; resize(); } }
 
 let activeReveal = 0;
 function updateWorld(dt) {
@@ -1174,12 +1192,12 @@ function updateWorld(dt) {
 let FRAME = 0;
 function render() {
   FRAME++;
-  renderer.setRenderTarget(WANT_POST ? POST.scene : null);
+  renderer.setRenderTarget(PERF.post ? POST.scene : null);
   renderer.clear(true, true, false);
   renderer.render(scene, camera);
-  renderCards(WANT_POST ? POST.scene : null);
+  renderCards(PERF.post ? POST.scene : null);
   renderer.setRenderTarget(null);
-  if (WANT_POST) {
+  if (PERF.post) {
     POST.comp.uniforms.uT.value = clock;
     POST.comp.uniforms.uFade.value = fadeIn;
     renderPost();
@@ -1188,6 +1206,7 @@ function render() {
 
 function frame(now) {
   if (!running) return;
+  applyResize();
   const raw = (now - tPrev) / 1000 || 0;
   const dt = Math.min(raw, .05);              /* animation never jumps … */
   tPrev = now; clock += dt;
@@ -1197,8 +1216,23 @@ function frame(now) {
     PERF.acc += raw; PERF.n++;      /* … but the governor reads the truth */
     if (PERF.n >= 40 || PERF.acc > .9) {
       const avg = PERF.acc / PERF.n; PERF.acc = 0; PERF.n = 0;
-      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
-      else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }
+      if (avg > .0230 && PERF.scale > .55) {
+        PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85));
+        resizePending = true;
+      } else if (avg > .0230 && PERF.post) {
+        PERF.post = false;
+      } else if (avg > .0230 && PERF.shadows) {
+        PERF.shadows = false;
+        renderer.shadowMap.enabled = false;
+        if (WORLD.key) WORLD.key.castShadow = false;
+        scene.traverse(o => { if (o.castShadow) o.castShadow = false; if (o.receiveShadow) o.receiveShadow = false; });
+      } else if (avg > .0230 && !PERF.simplified) {
+        PERF.simplified = true;
+        WORLD.haze?.forEach(h => { h.visible = false; });
+      } else if (avg < .0138 && PERF.scale < 1) {
+        PERF.scale = Math.min(1, PERF.scale + .08);
+        resizePending = true;
+      }
     }
   }
   RIG.prog = progressFor(scrollY);
@@ -1211,6 +1245,7 @@ function frame(now) {
     WORD.reveal = Math.min(1.2, .12 + el / 1.05);
   }
 
+  window.__revoltzLenisRaf?.(now);
   applyCamera();
   updateWorld(dt);
   render();
@@ -1376,7 +1411,7 @@ function roomPanel(name, floor, accent) {
     ctx.fillStyle = accent;
     ctx.fillRect(28,35,65,3);
     ctx.font = '600 20px system-ui,sans-serif';
-    ctx.fillText('REVOLTZ  /  ' + String(floor === 6 ? 5 : floor + 1).padStart(2,'0'),28,68);
+    ctx.fillText('REVOLTZ  /  ' + (floor === 0 ? 'GROUND' : floor <= 4 ? String(floor).padStart(2,'0') : 'EXIT'),28,68);
     ctx.fillStyle = '#f0f4e9';
     ctx.font = '700 40px system-ui,sans-serif';
     ctx.fillText(name,28,132,456);
@@ -1688,7 +1723,7 @@ const JOBS = [
   }]
 ];
 
-let revealed = false, failed = false, watchdog = 0;
+let revealed = false, failed = false, watchdog = 0, contextLost = false;
 const desktopEffects = !REDUCE && matchMedia('(min-width:821px) and (hover:hover) and (pointer:fine)').matches;
 const cardEffects = !REDUCE && matchMedia('(min-width:621px)').matches;
 function boot() {
@@ -1697,7 +1732,7 @@ function boot() {
   if (window.__revoltzLoaderTimedOut) return fallback(new Error('Scene startup timed out'));
   try {
     if (REDUCE) { measure(); wireNav(); fallback(new Error('Reduced motion')); return; }
-    wireReveals(); wireForegroundStages(); wireNav();
+    wireReveals(); wireForegroundStages(); wireNav(); wireSpotlights();
     if (desktopEffects) {
       wireCursor();
       makeGrain();
@@ -1753,12 +1788,25 @@ function fallback(err) {
 
 function start() {
   document.body.classList.add('scene-active');
-  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.querySelector('.page'));
-  canvas.addEventListener('webglcontextlost', () => fallback(new Error('WebGL context lost')), { once: true });
+  if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(canvas.parentElement || canvas);
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    contextLost = true;
+    try { sessionStorage.setItem('revoltz-context-scroll', String(scrollY)); } catch (_) {}
+    stopRendering();
+    document.documentElement.classList.add('no-webgl');
+    document.body.classList.add('no-webgl');
+    document.body.classList.remove('scene-active', 'scene-rendered', 'wordmark-live');
+    document.dispatchEvent(new Event('revoltz-static'));
+    preEl.classList.add('done');
+  }, { passive: false });
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (contextLost) location.reload();
+  });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
     if (event.matches) fallback(new Error('Reduced motion'));
   });
-  addEventListener('resize', () => { if (!failed) resize(); }, { passive: true });
+  addEventListener('resize', () => { if (!failed) scheduleResize(); }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? stopRendering() : resumeRendering());
   // An embedded page can be out of view while its document remains visible.
   const sceneObserver = new IntersectionObserver(entries => {
@@ -1769,6 +1817,13 @@ function start() {
   addEventListener('pagehide', () => { stopRendering(); sceneObserver.disconnect(); });
   addEventListener('pageshow', () => { sceneObserver.observe($('#gl')); resumeRendering(); });
   resize();
+  try {
+    const restoredScroll = sessionStorage.getItem('revoltz-context-scroll');
+    if (restoredScroll !== null) {
+      sessionStorage.removeItem('revoltz-context-scroll');
+      scrollTo(0, Math.max(0, Number(restoredScroll) || 0));
+    }
+  } catch (_) {}
 
   const shot = Q.get('shot');
   if (shot !== null) {
