@@ -816,7 +816,7 @@ function wireHeroExit() {
     { el: $('.chapters'),  at: .60, span: .30 },  /* shifting it carries the chips twice */
     { el: $('.hero-side'), at: .70, span: .30 }   /* its transform is the centring -50% */
   ].filter(o => o.el);
-  let on = false;
+  let on = false, pending = 0;
   const apply = () => {
     const t = clamp(scrollY / Math.max(1, vpH() * .58), 0, 1);
     if (t <= 0) {
@@ -840,15 +840,20 @@ function wireHeroExit() {
       o.el.style.pointerEvents = a < .05 ? 'none' : '';
     });
   };
-  addEventListener('scroll', apply, { passive: true });
-  addEventListener('resize', apply, { passive: true });
+  const schedule = () => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => { pending = 0; apply(); });
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule, { passive: true });
   apply();
 }
 
 function wireNav() {
   const links = Array.from($$('.nav-link'));
   const linkSections = links.map(link => SECS.indexOf(document.querySelector(link.getAttribute('href'))));
-  addEventListener('scroll', () => {
+  let pending = 0;
+  const sync = () => {
     const index = Math.round(progressFor(scrollY));
     if (index === activeSec) return;
     activeSec = index;
@@ -856,7 +861,12 @@ function wireNav() {
       if (linkSections[i] === index) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-  }, { passive: true });
+  };
+  const schedule = () => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => { pending = 0; sync(); });
+  };
+  addEventListener('scroll', schedule, { passive: true });
 }
 
 function wireFocus() {
