@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Revoltz — Premium websites, software and AI tools for businesses.</title>
-<meta name="description" content="Revoltz builds premium websites, software and AI tools for businesses.">
+<title>Revoltz — Premium websites, DineTap and ClinicTap for businesses.</title>
+<meta name="description" content="Revoltz builds premium websites, DineTap and ClinicTap for businesses.">
 <link rel="canonical" href="https://revoltz-ai.github.io/Revoltz/">
-<meta property="og:title" content="Revoltz — Premium websites, software and AI tools for businesses.">
-<meta property="og:description" content="Premium websites, software and AI tools for businesses.">
+<meta property="og:title" content="Revoltz — Premium websites, DineTap and ClinicTap for businesses.">
+<meta property="og:description" content="Premium websites, DineTap and ClinicTap for businesses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://revoltz-ai.github.io/Revoltz/">
 <meta property="og:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="909">
 <meta property="og:image:alt" content="REVOLTZ over its illuminated city headquarters at night">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Revoltz — Premium websites, software and AI tools for businesses.">
-<meta name="twitter:description" content="Premium websites, software and AI tools for businesses.">
+<meta name="twitter:title" content="Revoltz — Premium websites, DineTap and ClinicTap for businesses.">
+<meta name="twitter:description" content="Premium websites, DineTap and ClinicTap for businesses.">
 <meta name="twitter:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
 <meta name="theme-color" content="#05070a">
 <link rel="icon" href="revoltz-assets/favicon.svg" type="image/svg+xml">
@@ -704,7 +704,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .hero-actions .arrowlink{margin:0;min-height:44px;display:inline-flex;align-items:center;font-size:13px;letter-spacing:.18em}
 .clinic-intro{padding-bottom:clamp(22px,4vw,48px)}
 .clinic-intro .arrowlink{display:inline-flex;margin-top:14px;color:var(--vermilion)}
-.pricing-scene{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,900px);gap:20px;text-align:left;z-index:2}
+.pricing-scene{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,900px);gap:20px;text-align:left;z-index:2}
 .pricing-scene>div{border-top:1px solid var(--vermilion);border-bottom:1px solid var(--line);padding:18px 4px 14px;background:linear-gradient(140deg,rgba(196,240,120,.07),transparent 58%)}
 .pricing-scene span,.pricing-scene small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim)}
 .pricing-scene strong{display:block;font-size:clamp(38px,5vw,72px);line-height:1.1;font-weight:400;letter-spacing:-.045em;color:var(--bone)}
@@ -954,7 +954,7 @@ body.scene-active .page section.sec[data-cam]{
   background:#08151eee;color:#deeadf;font-size:11px;line-height:1.3;text-align:right;pointer-events:none
 }
 .sound-hint[hidden]{display:none}
-.portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:none;border:0}
+.portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:none;border:0}
 .scene-active .page #portfolio>.floor-panel{width:min(62%,900px);background:none;border:0;box-shadow:none;padding:0}
 .scene-active .page #portfolio :is(.sec-head,.portfolio-head){background:#0a1720f2;border-radius:8px;padding:12px 16px}
 .portfolio-grid .showcase,.scene-active .page .portfolio-grid .showcase{
@@ -1002,6 +1002,46 @@ body.scene-active .page section.sec[data-cam]{
   .brand{min-block-size:44px}
   .foot li a{display:inline-flex;align-items:center;min-block-size:44px}
   .story-faq summary,.website-directions summary{display:flex;align-items:center}
+}
+
+/* ============================================================= glass surfaces
+   A restrained frost keeps copy legible while letting the night scene remain
+   present. The solid translucent fallback below is intentionally readable on
+   browsers without backdrop-filter support. */
+:is(.opening-overlay,.story-panel,.story-services article,.portfolio-item,
+    .showcase-content,.pricing-scene>div,.story-faq,.front-desk,
+    .scene-active .page #portfolio :is(.sec-head,.portfolio-head)){
+  border:1px solid rgba(223,231,224,.19);
+  background:linear-gradient(145deg,rgba(18,32,37,.72),rgba(7,15,20,.78));
+  box-shadow:0 18px 55px rgba(2,6,9,.36),inset 0 1px 0 rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(10px) saturate(1.08);
+  backdrop-filter:blur(10px) saturate(1.08);
+}
+.opening-overlay{border-radius:16px;padding:26px 22px 20px}
+.story-panel{border-color:rgba(196,240,120,.28)}
+.story-services article{border-radius:10px;background:linear-gradient(145deg,rgba(16,30,37,.66),rgba(7,15,20,.75))}
+.portfolio-item{border-radius:10px;overflow:hidden}
+.showcase-content{border:0;border-top:1px solid rgba(223,231,224,.12);border-radius:0;background:linear-gradient(145deg,rgba(16,30,37,.70),rgba(7,15,20,.82))}
+.pricing-scene>div{border-top-color:var(--vermilion);border-radius:10px;padding-inline:16px}
+.story-faq{padding:6px 18px 10px;border-radius:12px}
+.front-desk{background:linear-gradient(145deg,rgba(18,35,35,.74),rgba(7,13,17,.82))}
+.desk-note{margin:-12px 0 22px;color:var(--bone-dim);font-size:12px;line-height:1.5}
+.floor-links{display:grid;gap:4px;margin-top:22px}
+.floor-links p,.floor-status{margin:0;color:var(--bone-dim);font-size:.88rem;line-height:1.5}
+.floor-status{margin-top:16px;color:var(--vermilion);font-weight:600}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :is(.opening-overlay,.story-panel,.story-services article,.portfolio-item,
+      .showcase-content,.pricing-scene>div,.story-faq,.front-desk,
+      .scene-active .page #portfolio :is(.sec-head,.portfolio-head)){
+    background:rgba(8,18,24,.94);
+  }
+}
+@media(max-width:820px){
+  :is(.opening-overlay,.story-panel,.story-services article,.portfolio-item,
+      .showcase-content,.pricing-scene>div,.story-faq,.front-desk){
+    -webkit-backdrop-filter:blur(7px) saturate(1.04);
+    backdrop-filter:blur(7px) saturate(1.04);
+  }
 }
 </style>
 <noscript><style>
@@ -1052,7 +1092,7 @@ body.scene-active .page section.sec[data-cam]{
 <section class="hero" id="hero" data-cam="0" aria-labelledby="opening-title">
   <div class="opening-overlay">
     <h1 id="opening-title">REVOLTZ</h1>
-    <p>Premium websites, software and AI tools for businesses.</p>
+    <p>Premium websites, DineTap and ClinicTap for businesses.</p>
 
     <a class="opening-scroll" href="#portfolio">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
@@ -1070,8 +1110,8 @@ body.scene-active .page section.sec[data-cam]{
     <span class="brand-tx"><b>REVOLTZ</b><i>SOFTWARE / WEBSITES / INDIA</i></span>
   </a>
   <nav class="nav-links" id="navlinks">
-    <a class="nav-link" href="#gate" data-cursor><span>Floors</span><span class="alt" aria-hidden="true">TOUR</span></a>
-    <a class="nav-link" href="#portfolio" data-cursor><span>Floors</span><span class="alt" aria-hidden="true">WORK</span></a>
+    <a class="nav-link" href="#gate" data-cursor><span>Tour</span><span class="alt" aria-hidden="true">TOUR</span></a>
+    <a class="nav-link" href="#portfolio" data-cursor><span>Work</span><span class="alt" aria-hidden="true">WORK</span></a>
     <a class="nav-link" href="#faq"><span>Directory</span><span class="alt" aria-hidden="true">ANSWERS</span></a>
     <a class="nav-link" href="#walkin"><span>Exit</span><span class="alt" aria-hidden="true">TALK</span></a>
     <a class="nav-link" href="#eternity" data-cursor><span>Rooftop</span><span class="alt" aria-hidden="true">VIEW</span></a>
@@ -1083,95 +1123,96 @@ body.scene-active .page section.sec[data-cam]{
   <div class="story-panel">
     <p class="chapter-label" data-rv="fade">Lobby / Reception</p>
     <h2 id="story-title" class="display h-sec" data-rv="up">Welcome to the Revoltz building.</h2>
-    <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, then leave a note at the front desk.</p>
+    <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, and finish at the rooftop.</p>
     <div class="story-services">
-      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Simpler appointment booking for clinics. ClinicTap is in early access; join the waitlist to hear when it is ready.</p><a class="arrowlink" data-wa href="https://wa.me/917709921427">Join the waitlist <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
+      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Demo — not launched yet. Patients can see services and fees, choose a doctor and time, and manage an appointment from a booking link.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">See ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
       <article id="lessons" data-rv="up"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary>Website design directions</summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></article>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ chapter I -->
+<!-- ============================================================ floor 01 -->
 <section class="sec story-section" id="gate" data-cam="2" aria-labelledby="dinetap-title">
   <div class="story-panel offer-panel">
-    <p class="chapter-label" data-rv="fade">Floor 01 / DineTap café</p>
+    <p class="chapter-label" data-rv="fade">Floor 01 / DineTap</p>
     <h2 id="dinetap-title" class="display h-sec" data-rv="up">DineTap floor: QR menu + table ordering for Indian cafés</h2>
     <p class="offer-price" data-rv="up"><strong>₹999/month.</strong> Zero commission on orders.</p>
-    <p class="story-lead" data-rv="up">ClinicTap keeps the visit moving from reception to appointment without the usual friction.</p>
-    <a class="sales-button" href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-rv="up">Try the menu demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <p class="story-lead" data-rv="up">Guests scan the table QR, browse the menu on their phone, place an order, and the kitchen gets the ticket. DineTap also supports dish search, vegetarian filtering, cart ordering and order tracking.</p>
+    <div class="floor-links" data-rv="up">
+      <a class="arrowlink" href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener">See it live — Chai Cafe <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      <p>Free trial, ends December 14, 2026.</p>
+      <a class="arrowlink" href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener">See it live — Cafe Chaska demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
   </div>
 </section>
 
+<!-- ============================================================ floor 02 -->
 <section class="sec story-section" id="how-it-works" data-cam="3" aria-labelledby="steps-title">
   <div class="story-panel">
-    <p class="chapter-label" data-rv="fade">Floor 02 / ClinicTap reception</p>
+    <p class="chapter-label" data-rv="fade">Floor 02 / ClinicTap</p>
     <h2 id="steps-title" class="display h-sec" data-rv="up">A calmer clinic front desk.</h2>
+    <p class="story-lead" data-rv="up">Patients see your reception services, fees and available times, pick a doctor and time, then receive a booking confirmation. Staff can manage appointments and walk-ins from one place.</p>
     <ol class="story-steps">
-      <li data-rv="up"><h3>Scan the table QR</h3><p>Guests open your menu by scanning the code at their table.</p></li>
-      <li data-rv="up"><h3>Order from your phone</h3><p>Guests choose their items and place an order from the menu.</p></li>
-      <li data-rv="up"><h3>Kitchen gets the ticket</h3><p>The kitchen receives the order with the table details.</p></li>
+      <li data-rv="up"><h3>Reception and services</h3><p>Patients open the booking link and see services, fees and open times.</p></li>
+      <li data-rv="up"><h3>Pick a doctor and time</h3><p>They choose the doctor and appointment slot that works for them.</p></li>
+      <li data-rv="up"><h3>Booking confirmation</h3><p>The appointment is confirmed, while the team sees the day in its dashboard.</p></li>
     </ol>
+    <a class="sales-button" href="https://clinictap.onrender.com/b/smilecare" target="_blank" rel="noopener" data-rv="up">See it live — sample booking page <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <p class="floor-status">Demo — not launched yet.</p>
   </div>
 </section>
 
-<!-- ============================================================ portfolio -->
+<!-- ============================================================ floor 03 -->
 <section class="sec portfolio-sec" id="portfolio" data-cam="4" aria-labelledby="portfolio-title">
   <div class="floor-panel">
-  <div class="sec-head" data-rv="fade"><span class="k"><b>01A</b> — Portfolio</span><span class="rule"></span><span class="k">PRODUCT FLOORS / REAL WORK</span></div>
-  <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">Each floor is a real product, trial, demo, or work sample — clearly labelled.</p></div>
+  <div class="sec-head" data-rv="fade"><span class="k"><b>Floor 03</b> — Work</span><span class="rule"></span><span class="k">REAL WORK / NEXT COMMISSION</span></div>
+  <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">One work sample from Revoltz, and one open space for the next business we build for.</p></div>
   <div class="portfolio-grid">
     <article class="portfolio-item showcase" data-rv="up" data-view="0">
       <div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open work sample <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="https://revoltz-ai.github.io/revoltz-cinematic-preview/" target="_blank" rel="noopener" data-cursor>Open work sample <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
-      <div class="showcase-frame showcase-dinetap" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-dinetap.jpg" alt="DineTap landing page" loading="lazy" decoding="async" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the Chai Cafe DineTap floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">live trial</span><h3>Chai Cafe</h3><p>Nandurbar QR menu trial with 126 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener" data-cursor>Open live trial <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
-    </article>
-    <article class="portfolio-item showcase" data-rv="up" data-view="2">
-      <div class="showcase-frame showcase-dinetap" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Cafe Chaska DineTap floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">demo</span><h3>Cafe Chaska</h3><p>DineTap demo menu with about 62 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-cursor>Open demo menu <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
-    </article>
-    <article class="portfolio-item showcase" data-rv="up" data-view="3">
-      <div class="showcase-frame showcase-clinic" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-clinictap.jpg" alt="ClinicTap landing page" loading="lazy" decoding="async" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the ClinicTap floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">demo</span><h3>ClinicTap</h3><p>Clinic appointment demo.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      <div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the future client website floor" aria-pressed="false">Preview floor</button></div>
+      <div class="showcase-content"><span class="status">future work sample</span><h3>Your website here</h3><p>A considered digital home for the next business we build with.</p><a href="#walkin" data-cursor>Start a website conversation <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
   </div>
   </div>
 </section>
 
-<!-- ============================================================ chapter II -->
+<!-- ============================================================ floor 02 is the ClinicTap product floor above -->
 
 
-<!-- ============================================================ chapter III -->
+<!-- ============================================================ floor 03 is the work floor above -->
 
 
-<!-- ============================================================ chapter IV -->
+<!-- ============================================================ floor 04 -->
 <section class="sec fin" id="eternity" data-cam="5">
   <!-- foreground: the closing horizon: hill, ruins, grass, and the last branch -->
   <div class="fg city-foreground" data-fg="eternity" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
   <div class="floor-panel">
-  <div class="eyebrow" data-rv="fade">Rooftop / Chapter 04 — Pricing &amp; contact</div>
+  <div class="eyebrow" data-rv="fade">Floor 04 / Rooftop — Pricing</div>
   <h2 class="display" data-rv="up">The rooftop view.</h2>
   <div class="pricing-scene" data-rv="up">
-    <div><span>01 / WEBSITE</span><strong>₹4,999</strong><small>one-time build</small><p>Care plan ₹399/month</p></div>
-    <div><span>02 / AI AUTOMATION</span><strong>₹2,999</strong><small>setup</small><p>₹499/month</p></div>
+    <div><span>01 / DINETAP</span><strong>₹999</strong><small>per month · zero commission</small><p>QR menu + table ordering</p></div>
+    <div><span>02 / CLINICTAP</span><strong>Demo</strong><small>pricing announced at launch</small><p>Clinic appointment booking</p></div>
+    <div><span>03 / WEBSITES</span><strong>₹4,999</strong><small>one-time build</small><p>Optional care plan ₹399/month</p></div>
   </div>
-  <!-- TODO: Verify whether the introductory setup discount is still available. -->
   <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><span>Talk on WhatsApp</span><svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
 </section>
 
-<!-- Final chapter: the visitor arrives at the building's front desk. -->
+<!-- Exit: the visitor arrives at the building's front desk. -->
 <section class="sec story-section" id="faq" data-cam="6" aria-labelledby="faq-title">
   <div class="story-panel">
-    <p class="chapter-label" data-rv="fade">Lobby directory / FAQ</p>
+    <p class="chapter-label" data-rv="fade">Directory / FAQ</p>
     <h2 id="faq-title" class="display h-sec" data-rv="up">Questions before you leave.</h2>
     <div class="story-faq" data-rv="up">
       <details><summary>How much does DineTap cost?</summary><p>₹999 per month.</p></details>
       <details><summary>Does DineTap charge commission?</summary><p>There is zero commission on orders.</p></details>
       <details><summary>What does DineTap include?</summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
-      <!-- TODO: Verify setup fees, taxes, payment options and any hardware requirements before publishing answers. -->
+      <details><summary>What is ClinicTap?</summary><p>ClinicTap is a demo booking link and staff dashboard for clinics. It is not launched yet; pricing will be announced at launch.</p></details>
+      <details><summary>How much is a custom website?</summary><p>₹4,999 for a one-time build, with an optional ₹399/month care plan.</p></details>
     </div>
   </div>
 </section>
@@ -1181,6 +1222,7 @@ body.scene-active .page section.sec[data-cam]{
     <div class="walkin-copy"><span class="eyebrow">Exit / Front desk</span><h2 class="display" data-rv="up">Leave a note before you go.</h2><p>This is the front desk of Revoltz. Tell us what you are building before you leave the building.</p></div>
     <div class="front-desk">
       <h3>Start a conversation.</h3><p>Share a little about your business and we will get back to you.</p>
+      <p class="desk-note">We only use your details to reply. No spam, and please no patient details.</p>
       <form id="contact-form">
         <div class="desk-fields">
           <label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
@@ -1207,11 +1249,11 @@ body.scene-active .page section.sec[data-cam]{
   <div class="fg city-foreground" data-fg="foot" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
   <div class="foot-grid">
     <div class="foot-brand"><p><strong>REVOLTZ.</strong><br>Independent software, built in India.</p></div>
-    <div><h3>Products</h3><ul><li><a href="https://dinetap.revoltz.cc/" target="_blank" rel="noopener">DineTap</a></li><li><a href="#pathways">ClinicTap</a></li></ul></div>
+    <div><h3>Products</h3><ul><li><a href="#gate">DineTap</a></li><li><a href="#how-it-works">ClinicTap</a></li></ul></div>
     <div><h3>Explore</h3><ul><li><a href="#lessons">Websites</a></li><li><a href="#eternity">Pricing</a></li></ul></div>
     <div><h3>Contact</h3><ul><li><a data-wa href="https://wa.me/917709921427">WhatsApp ↗</a></li></ul></div>
   </div>
-  <div class="foot-base"><span>© 2026 Revoltz AI</span><span>Built in India</span><span>Software · Websites · Automation</span></div>
+  <div class="foot-base"><span>© 2026 Revoltz</span><span>Built in India</span><span>DineTap · ClinicTap · Websites</span></div>
 </footer>
 
 </div><!-- /.page -->
