@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Revoltz — Premium websites, DineTap and ClinicTap for businesses.</title>
-<meta name="description" content="Revoltz builds premium websites, DineTap and ClinicTap for businesses.">
+<title>Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.</title>
+<meta name="description" content="Revoltz builds premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <link rel="canonical" href="https://revoltz-ai.github.io/Revoltz/">
-<meta property="og:title" content="Revoltz — Premium websites, DineTap and ClinicTap for businesses.">
-<meta property="og:description" content="Premium websites, DineTap and ClinicTap for businesses.">
+<meta property="og:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
+<meta property="og:description" content="Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://revoltz-ai.github.io/Revoltz/">
 <meta property="og:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
@@ -16,8 +16,8 @@
 <meta property="og:image:height" content="909">
 <meta property="og:image:alt" content="REVOLTZ over its illuminated city headquarters at night">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Revoltz — Premium websites, DineTap and ClinicTap for businesses.">
-<meta name="twitter:description" content="Premium websites, DineTap and ClinicTap for businesses.">
+<meta name="twitter:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
+<meta name="twitter:description" content="Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta name="twitter:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
 <meta name="theme-color" content="#05070a">
 <link rel="icon" href="revoltz-assets/favicon.svg" type="image/svg+xml">
@@ -704,7 +704,7 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .hero-actions .arrowlink{margin:0;min-height:44px;display:inline-flex;align-items:center;font-size:13px;letter-spacing:.18em}
 .clinic-intro{padding-bottom:clamp(22px,4vw,48px)}
 .clinic-intro .arrowlink{display:inline-flex;margin-top:14px;color:var(--vermilion)}
-.pricing-scene{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,900px);gap:20px;text-align:left;z-index:2}
+.pricing-scene{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,900px);gap:20px;text-align:left;z-index:2}
 .pricing-scene>div{border-top:1px solid var(--vermilion);border-bottom:1px solid var(--line);padding:18px 4px 14px;background:linear-gradient(140deg,rgba(196,240,120,.07),transparent 58%)}
 .pricing-scene span,.pricing-scene small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim)}
 .pricing-scene strong{display:block;font-size:clamp(38px,5vw,72px);line-height:1.1;font-weight:400;letter-spacing:-.045em;color:var(--bone)}
@@ -976,8 +976,6 @@ body.scene-active .page section.sec[data-cam]{
 }
 .showcase-frame::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#b2dacf23,transparent 40%,#0b162690);pointer-events:none}
 .showcase-silhouette{position:relative;width:36%;height:73%;border:1px solid #9abfb3;background:repeating-linear-gradient(0deg,#203845 0 9%,#9fc8b15c 10% 12%)}
-.showcase-dinetap .showcase-silhouette{border-radius:8px;width:36%;height:76%;box-shadow:0 0 0 3px #21393a;background:repeating-linear-gradient(0deg,#183a32 0 16%,#c9e9a77a 17% 21%)}
-.showcase-clinic .showcase-silhouette{width:67%;height:49%;border-radius:4px;background:repeating-linear-gradient(90deg,#20414c 0 13%,#547b8578 14% 16%)}
 .showcase-content{flex:1;padding:14px;background:#101e25f8}
 .showcase-content .status{color:#c4f078;font-size:.7rem;font-weight:700;letter-spacing:.07em}
 .showcase-content h3{margin:7px 0 0}
@@ -1043,6 +1041,33 @@ body.scene-active .page section.sec[data-cam]{
     backdrop-filter:blur(7px) saturate(1.04);
   }
 }
+.portfolio-item,.pricing-scene>div{
+  --spot-x:50%;--spot-y:35%;position:relative;overflow:hidden;
+}
+.portfolio-item::before,.pricing-scene>div::before{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;
+  background:radial-gradient(220px circle at var(--spot-x) var(--spot-y),rgba(196,240,120,.16),transparent 68%);
+  transition:opacity .35s ease;
+}
+.portfolio-item>*,.pricing-scene>div>*{position:relative;z-index:1}
+@media (hover:hover) and (pointer:fine){
+  .portfolio-item:hover::before,.portfolio-item:focus-within::before,.pricing-scene>div:hover::before,.pricing-scene>div:focus-within::before{opacity:1}
+}
+@media (hover:none){.portfolio-item::before,.pricing-scene>div::before{opacity:.55}}
+.fin>.cta::before{
+  content:'';position:absolute;inset:-2px;z-index:-2;border-radius:inherit;padding:1px;
+  background:conic-gradient(from 0deg,transparent 0 28%,#c4f078 42%,#f4f8ee 51%,transparent 67%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:0;
+}
+.fin>.cta:is(:hover,:focus-visible)::before{opacity:1;animation:star-border 1.35s linear 1}
+@keyframes star-border{to{transform:rotate(360deg)}}
+.fin>.cta{margin-bottom:max(0px,env(safe-area-inset-bottom))}
+@media(forced-colors:active){
+  :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid CanvasText;outline-offset:3px}
+  .portfolio-item,.pricing-scene>div,.story-panel,.front-desk{border:1px solid CanvasText}
+}
 </style>
 <noscript><style>
   #pre,#gl,#grain,.nav-burger,.peek-play{display:none!important}
@@ -1092,7 +1117,7 @@ body.scene-active .page section.sec[data-cam]{
 <section class="hero" id="hero" data-cam="0" aria-labelledby="opening-title">
   <div class="opening-overlay">
     <h1 id="opening-title">REVOLTZ</h1>
-    <p>Premium websites, DineTap and ClinicTap for businesses.</p>
+    <p>Premium websites, DineTap, ClinicTap and AI automation for businesses.</p>
 
     <a class="opening-scroll" href="#portfolio">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
@@ -1127,6 +1152,7 @@ body.scene-active .page section.sec[data-cam]{
     <div class="story-services">
       <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Demo — not launched yet. Patients can see services and fees, choose a doctor and time, and manage an appointment from a booking link.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">See ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
       <article id="lessons" data-rv="up"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary>Website design directions</summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></article>
+      <article data-rv="up"><h3>AI automation</h3><p>Custom AI tools and workflow automation built around the way your business works.</p><a class="arrowlink" href="#walkin">Discuss a custom build <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
     </div>
   </div>
 </section>
@@ -1194,9 +1220,10 @@ body.scene-active .page section.sec[data-cam]{
   <div class="eyebrow" data-rv="fade">Floor 04 / Rooftop — Pricing</div>
   <h2 class="display" data-rv="up">The rooftop view.</h2>
   <div class="pricing-scene" data-rv="up">
-    <div><span>01 / DINETAP</span><strong>₹999</strong><small>per month · zero commission</small><p>QR menu + table ordering</p></div>
-    <div><span>02 / CLINICTAP</span><strong>Demo</strong><small>pricing announced at launch</small><p>Clinic appointment booking</p></div>
+    <div><span>01 / DineTap</span><strong>₹999</strong><small>per month · zero commission</small><p>QR menu + table ordering</p></div>
+    <div><span>02 / ClinicTap</span><strong>Demo</strong><small>pricing announced at launch</small><p>Clinic appointment booking</p></div>
     <div><span>03 / WEBSITES</span><strong>₹4,999</strong><small>one-time build</small><p>Optional care plan ₹399/month</p></div>
+    <div><span>04 / AI AUTOMATION</span><strong>Custom</strong><small>Price depends on the work</small><p>Custom quote for AI tools and automation</p></div>
   </div>
   <a class="cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><span>Talk on WhatsApp</span><svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
   </div>
@@ -1249,11 +1276,11 @@ body.scene-active .page section.sec[data-cam]{
   <div class="fg city-foreground" data-fg="foot" aria-hidden="true"><span class="city-edge" data-fg-in="left"></span><span class="city-edge city-edge--right" data-fg-in="right"></span></div>
   <div class="foot-grid">
     <div class="foot-brand"><p><strong>REVOLTZ.</strong><br>Independent software, built in India.</p></div>
-    <div><h3>Products</h3><ul><li><a href="#gate">DineTap</a></li><li><a href="#how-it-works">ClinicTap</a></li></ul></div>
+    <div><h3>Products</h3><ul><li><a href="#gate">DineTap</a></li><li><a href="#how-it-works">ClinicTap</a></li><li><a href="#what-we-do">AI automation</a></li></ul></div>
     <div><h3>Explore</h3><ul><li><a href="#lessons">Websites</a></li><li><a href="#eternity">Pricing</a></li></ul></div>
     <div><h3>Contact</h3><ul><li><a data-wa href="https://wa.me/917709921427">WhatsApp ↗</a></li></ul></div>
   </div>
-  <div class="foot-base"><span>© 2026 Revoltz</span><span>Built in India</span><span>DineTap · ClinicTap · Websites</span></div>
+  <div class="foot-base"><span>© 2026 Revoltz</span><span>Built in India</span><span>DineTap · ClinicTap · Websites · AI automation</span></div>
 </footer>
 
 </div><!-- /.page -->
@@ -1467,9 +1494,10 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   const targetIds = new Set(['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons']);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-  const makeScroller = () => !motion.matches && !touch && window.Lenis ? new window.Lenis({autoRaf:true,duration:1.08,lerp:0,smoothWheel:true}) : null;
+  const makeScroller = () => !motion.matches && !touch && window.Lenis ? new window.Lenis({autoRaf:false,anchors:true,duration:1.08,lerp:0,smoothWheel:true,syncTouch:false,touchMultiplier:1}) : null;
   let scroller = makeScroller();
-  motion.addEventListener('change', () => { scroller?.destroy(); scroller = makeScroller(); });
+  window.__revoltzLenisRaf = time => scroller?.raf(time);
+  motion.addEventListener('change', () => { scroller?.destroy(); scroller = makeScroller(); window.__revoltzLenisRaf = time => scroller?.raf(time); });
   let ready = false, pending = location.hash, pendingBehavior = 'auto';
   const measureHeader = () => {
     const height = Math.ceil(nav?.getBoundingClientRect().height || 0);
