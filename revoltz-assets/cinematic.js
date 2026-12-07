@@ -885,7 +885,9 @@ function wireFocus() {
 
 function wireCursor() {
   const dot = $('#cursor-dot'), ring = $('#cursor-ring');
-  if (COARSE || REDUCE || !dot || !ring) return;
+  const finePointer = matchMedia('(pointer: fine)').matches;
+  const hoverAvailable = matchMedia('(hover: hover)').matches;
+  if (!finePointer || !hoverAvailable || REDUCE || !dot || !ring) return;
   let x = vpW() / 2, y = vpH() / 2, tx2 = x, ty = y;
   let cursorFrame = 0;
   const deactivate = () => {

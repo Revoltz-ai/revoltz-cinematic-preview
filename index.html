@@ -178,6 +178,7 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .nav-burger i:nth-child(2){ top:11px; width:17px; }
 .nav-burger:hover i:nth-child(2){ width:26px; }
 .nav-burger:hover i:nth-child(1){ width:17px; }
+.skip-link{display:inline-flex;align-items:center;min-inline-size:44px;min-block-size:44px;padding-inline:12px}
 
 /* ============================================================= hero */
 .hero{ position:relative; min-height:100svh; min-height:100dvh; padding:0 var(--pad); display:flex; flex-direction:column; }
@@ -797,7 +798,7 @@ body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transfor
 .page .nav::before{display:none}
 .page .nav-burger{display:none}
 .page .nav-links{position:static;display:flex;align-items:center;gap:3px 18px;flex-flow:row wrap;width:auto;padding:0;background:none;border:0;transform:none;opacity:1;visibility:visible;pointer-events:auto}
-.page .nav-link{display:inline-flex;align-items:center;min-height:44px;height:auto;width:auto;padding:0;border:0;font:600 .9rem system-ui,sans-serif}
+.page .nav-link{display:inline-flex;align-items:center;min-inline-size:44px;min-height:44px;height:auto;width:auto;padding:0;border:0;font:600 .9rem system-ui,sans-serif}
 .page .nav-link span{height:auto;line-height:1.4;transform:none!important}
 .page .nav-link .alt{display:none}
 .page .nav-link[aria-current]{color:#c4f078}
@@ -933,6 +934,8 @@ body.scene-active .page section.sec[data-cam]{
   transition:box-shadow .25s,background-color .25s;
 }
 .magnetic-inner{display:inline-flex;align-items:center;gap:9px;transform:translate3d(var(--mag-x),var(--mag-y),0);transition:transform .23s var(--ease-out)}
+.press-inner{display:block;transition:scale .18s var(--ease-out)}
+.portfolio-item>.press-inner{display:flex;flex-direction:column;min-height:100%}
 :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{
   content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(108deg,transparent 25%,#e6ffb22c 48%,transparent 74%);
@@ -1000,7 +1003,8 @@ body.scene-active .page section.sec[data-cam]{
   :is(.opening-scroll,.sales-button,.cta,.story-services .arrowlink,.showcase a)::after{display:none}
 }
 @media (pointer:coarse){
-  :is(.primary-cta,.sales-button,.showcase-preview,.story-services article,.portfolio-item,.story-faq summary):active{scale:.98}
+  :is(.primary-cta,.sales-button,.showcase-preview,.story-services article,.portfolio-item,.story-faq summary):active > .press-inner,
+  :is(.primary-cta,.sales-button,.showcase-preview,.story-services article,.portfolio-item,.story-faq summary):active > .magnetic-inner{scale:.98}
   .tap-ripple{position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(196,240,120,.28);pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:tap-ripple .48s ease-out forwards;z-index:0}
   .primary-cta .magnetic-inner{position:relative;z-index:1}
   :where(a,button,summary,select,textarea){min-block-size:44px}
@@ -1165,8 +1169,8 @@ body.scene-active .page section.sec[data-cam]{
     <h2 id="story-title" class="display h-sec" data-rv="up">Welcome to the Revoltz building.</h2>
     <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, and finish at the rooftop.</p>
     <div class="story-services">
-      <article id="pathways" data-rv="up"><h3>ClinicTap</h3><p>Demo — not launched yet. Patients can see services and fees, choose a doctor and time, and manage an appointment from a booking link.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">See ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
-      <article id="lessons" data-rv="up"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary>Website design directions</summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></article>
+      <article id="pathways" data-rv="up"><div class="press-inner"><h3>ClinicTap</h3><p>Demo — not launched yet. Patients can see services and fees, choose a doctor and time, and manage an appointment from a booking link.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">See ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+      <article id="lessons" data-rv="up"><div class="press-inner"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary><span class="press-inner">Website design directions</span></summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></div></article>
       <article data-rv="up"><h3>AI automation</h3><p>Custom AI tools and workflow automation built around the way your business works.</p><a class="arrowlink" href="#walkin">Discuss a custom build <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
     </div>
   </div>
@@ -1198,7 +1202,7 @@ body.scene-active .page section.sec[data-cam]{
       <li data-rv="up"><h3>Pick a doctor and time</h3><p>They choose the doctor and appointment slot that works for them.</p></li>
       <li data-rv="up"><h3>Booking confirmation</h3><p>The appointment is confirmed, while the team sees the day in its dashboard.</p></li>
     </ol>
-    <a class="sales-button" href="https://clinictap.onrender.com/b/smilecare" target="_blank" rel="noopener" data-rv="up">See it live — sample booking page <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <a class="sales-button" href="https://clinictap.onrender.com/b/smilecare" target="_blank" rel="noopener" data-rv="up"><span class="press-inner">See it live — sample booking page <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     <p class="floor-status">Demo — not launched yet.</p>
   </div>
 </section>
@@ -1210,12 +1214,12 @@ body.scene-active .page section.sec[data-cam]{
   <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">One work sample from Revoltz, and one open space for the next business we build for.</p></div>
   <div class="portfolio-grid">
     <article class="portfolio-item showcase" data-rv="up" data-view="0">
-      <div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="#top" data-cursor>Replay the tour <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="#top" data-cursor>Replay the tour <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
-      <div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the future client website floor" aria-pressed="false">Preview floor</button></div>
-      <div class="showcase-content"><span class="status">future work sample</span><h3>Your website here</h3><p>A considered digital home for the next business we build with.</p><a href="#walkin" data-cursor>Start a website conversation <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the future client website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="showcase-content"><span class="status">future work sample</span><h3>Your website here</h3><p>A considered digital home for the next business we build with.</p><a href="#walkin" data-cursor>Start a website conversation <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
   </div>
   </div>
@@ -1250,11 +1254,11 @@ body.scene-active .page section.sec[data-cam]{
     <p class="chapter-label" data-rv="fade">Directory / FAQ</p>
     <h2 id="faq-title" class="display h-sec" data-rv="up">Questions before you leave.</h2>
     <div class="story-faq" data-rv="up">
-      <details><summary>How much does DineTap cost?</summary><p>₹999 per month.</p></details>
-      <details><summary>Does DineTap charge commission?</summary><p>There is zero commission on orders.</p></details>
-      <details><summary>What does DineTap include?</summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
-      <details><summary>What is ClinicTap?</summary><p>ClinicTap is a demo booking link and staff dashboard for clinics. It is not launched yet; pricing will be announced at launch.</p></details>
-      <details><summary>How much is a custom website?</summary><p>₹4,999 for a one-time build, with an optional ₹399/month care plan.</p></details>
+      <details><summary><span class="press-inner">How much does DineTap cost?</span></summary><p>₹999 per month.</p></details>
+      <details><summary><span class="press-inner">Does DineTap charge commission?</span></summary><p>There is zero commission on orders.</p></details>
+      <details><summary><span class="press-inner">What does DineTap include?</span></summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
+      <details><summary><span class="press-inner">What is ClinicTap?</span></summary><p>ClinicTap is a demo booking link and staff dashboard for clinics. It is not launched yet; pricing will be announced at launch.</p></details>
+      <details><summary><span class="press-inner">How much is a custom website?</span></summary><p>₹4,999 for a one-time build, with an optional ₹399/month care plan.</p></details>
     </div>
   </div>
 </section>
@@ -1389,96 +1393,147 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     document.dispatchEvent(new Event('revoltz-static'));
   };
   const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-  if (AudioContextCtor) {
-    const toggle = document.getElementById('ambience-toggle');
-    const status = document.getElementById('ambience-status');
-    const audio = document.getElementById('ambience-audio');
-    let context, gain, mediaSource, started = false, starting = false, muted = false, stopped = false;
-    function syncUi() {
-      if (stopped) return;
-      const audible = started && !muted && context?.state === 'running';
-      toggle.setAttribute('aria-pressed', String(audible));
-      toggle.setAttribute('aria-label', audible ? 'Mute ambience' : 'Turn ambience on');
-      status.textContent = audible ? 'Sound on' : started ? 'Sound off' : 'Tap for sound';
-    }
-    function level(seconds) {
-      if (!gain || !context) return;
-      const now = context.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(gain.gain.value, now);
-      gain.gain.linearRampToValueAtTime(muted ? 0 : .46, now + seconds);
-      syncUi();
-    }
-    function showUnavailable() {
-      stopped = true;
-      toggle.hidden = true;
-      status.hidden = false;
-      status.textContent = 'audio unavailable';
-      try { audio.pause(); } catch {}
-      if (context) { context.onstatechange = null; context.close().catch(() => {}); }
-    }
-    function startAmbience() {
-      if (stopped || started || starting) return;
-      starting = true;
-      status.hidden = false;
-      status.textContent = 'Starting sound…';
+  const toggle = document.getElementById('ambience-toggle');
+  const status = document.getElementById('ambience-status');
+  const audio = document.getElementById('ambience-audio');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let context, gain, mediaSource, started = false, starting = false, muted = true, stopped = false, attempt = 0;
+  let ignoreNextToggle = false;
+  const interactionEvents = ['pointerdown', 'touchstart', 'keydown'];
+  function syncUi() {
+    if (stopped) return;
+    const running = !context || context.state === 'running';
+    const audible = started && !muted && running;
+    toggle.setAttribute('aria-pressed', String(audible));
+    toggle.setAttribute('aria-label', audible ? 'Mute ambience' : 'Turn ambience on');
+    status.textContent = audible ? 'Sound on' : started ? 'Sound off' : 'Tap for sound';
+  }
+  function level(seconds) {
+    if (!gain || !context) return;
+    const now = context.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(muted ? 0 : .46, now + seconds);
+    syncUi();
+  }
+  function fadeElement(seconds) {
+    const start = performance.now();
+    const step = now => {
+      audio.volume = Math.min(1, (now - start) / (seconds * 1000)) * .46;
+      if (audio.volume < .46) requestAnimationFrame(step);
+    };
+    audio.volume = 0;
+    requestAnimationFrame(step);
+  }
+  function showUnavailable() {
+    stopped = true;
+    toggle.hidden = true;
+    status.hidden = false;
+    status.textContent = 'audio unavailable';
+    try { audio.pause(); audio.muted = true; } catch {}
+    if (context) { context.onstatechange = null; context.close().catch(() => {}); }
+  }
+  function removeFirstInteractionListeners() {
+    interactionEvents.forEach(name => document.removeEventListener(name, onFirstInteraction));
+  }
+  function unmuteAndFade() {
+    if (stopped) return;
+    muted = false;
+    audio.muted = false;
+    if (context) {
+      try { Promise.resolve(context.resume()).catch(() => {}); } catch {}
       try {
-        // These calls must stay in the trusted toggle gesture for iOS Safari.
+        // Keep play() directly inside the trusted gesture for iOS Safari.
+        const playing = audio.play();
+        Promise.resolve(playing).then(() => level(.9), showUnavailable).catch(showUnavailable);
+      } catch { showUnavailable(); }
+    } else {
+      try {
+        const playing = audio.play();
+        Promise.resolve(playing).then(() => { fadeElement(.9); syncUi(); }, showUnavailable).catch(showUnavailable);
+      } catch { showUnavailable(); }
+    }
+    syncUi();
+  }
+  function startAmbience(fromGesture = false) {
+    if (stopped || started || (starting && !fromGesture)) return;
+    if (starting && fromGesture) { attempt++; starting = false; }
+    const thisAttempt = ++attempt;
+    starting = true;
+    status.hidden = false;
+    status.textContent = fromGesture ? 'Starting sound…' : 'Tap for sound';
+    try {
+      audio.loop = true;
+      audio.muted = !fromGesture;
+      audio.volume = fromGesture ? 1 : 0;
+      if (AudioContextCtor) {
         context = new AudioContextCtor();
         gain = context.createGain();
         gain.gain.value = 0;
         gain.connect(context.destination);
         mediaSource = context.createMediaElementSource(audio);
         mediaSource.connect(gain);
-        const unlocked = Promise.resolve(context.resume());
-        const playing = Promise.resolve(audio.play());
-        Promise.all([unlocked, playing]).then(() => {
-          started = true;
-          context.onstatechange = syncUi;
-          level(.9);
-        }, showUnavailable).catch(showUnavailable).finally(() => { starting = false; });
-      } catch {
-        showUnavailable();
+        // Resume may be blocked outside a gesture; the first interaction retries it.
+        try { Promise.resolve(context.resume()).catch(() => {}); } catch {}
+      }
+      // This play() is intentionally synchronous here; muted autoplay is allowed to try on load,
+      // while a gesture call remains eligible for iOS Safari when muted autoplay is blocked.
+      const playing = audio.play();
+      Promise.resolve(playing).then(() => {
+        if (thisAttempt !== attempt) return;
+        started = true;
         starting = false;
+        if (context) context.onstatechange = syncUi;
+        if (fromGesture) unmuteAndFade();
+        else syncUi();
+      }, () => {
+        if (thisAttempt !== attempt) return;
+        starting = false;
+        if (fromGesture) showUnavailable();
+        else {
+          if (context) context.close().catch(() => {});
+          context = null; gain = null; mediaSource = null;
+          syncUi();
+        }
+      }).catch(showUnavailable);
+    } catch {
+      if (thisAttempt !== attempt) return;
+      starting = false;
+      if (fromGesture) showUnavailable();
+      else {
+        if (context) context.close().catch(() => {});
+        context = null; gain = null; mediaSource = null;
+        syncUi();
       }
     }
-    toggle.addEventListener('click', () => {
-      if (!started) { startAmbience(); return; }
-      muted = context.state === 'running' && !muted;
-      if (muted) { level(.3); return; }
-      const resumed = Promise.resolve(context.resume());
-      const playing = Promise.resolve(audio.play());
-      Promise.all([resumed, playing]).then(() => level(.3), showUnavailable).catch(showUnavailable);
-    });
-  } else {
-    const toggle = document.getElementById('ambience-toggle');
-    const status = document.getElementById('ambience-status');
-    const audio = document.getElementById('ambience-audio');
-    toggle.addEventListener('click', () => {
-      if (!audio.paused) {
-        audio.pause();
-        toggle.setAttribute('aria-pressed', 'false');
-        toggle.setAttribute('aria-label', 'Turn ambience on');
-        status.textContent = 'Sound off';
-        return;
-      }
-      Promise.resolve(audio.play()).then(() => {
-        toggle.setAttribute('aria-pressed', 'true');
-        toggle.setAttribute('aria-label', 'Mute ambience');
-        status.textContent = 'Sound on';
-      }, () => {
-        toggle.hidden = true;
-        status.textContent = 'audio unavailable';
-      }).catch(() => {
-        toggle.hidden = true;
-        status.textContent = 'audio unavailable';
-      });
-    });
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('nogl') === '1') {
+  function onFirstInteraction(event) {
+    removeFirstInteractionListeners();
+    if (event.target?.closest?.('#ambience-toggle')) ignoreNextToggle = true;
+    if (started) unmuteAndFade();
+    else if (starting) { attempt++; starting = false; started = true; unmuteAndFade(); }
+    else startAmbience(true);
+  }
+  function wireFirstInteraction() {
+    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { once: true, passive: name !== 'keydown' }));
+  }
+  if (reduced || new URLSearchParams(location.search).get('nogl') === '1') {
+    toggle.hidden = true;
+    status.hidden = true;
+    audio.muted = true;
+    try { audio.pause(); } catch {}
     fail();
     return;
   }
+  toggle.addEventListener('click', () => {
+    if (ignoreNextToggle) { ignoreNextToggle = false; return; }
+    if (!started) { startAmbience(true); return; }
+    muted = !muted;
+    if (muted) { audio.muted = true; if (context) level(.3); else audio.volume = 0; syncUi(); return; }
+    unmuteAndFade();
+  });
+  wireFirstInteraction();
+  startAmbience();
   // Leave a full rendering opportunity for the poster and opening copy.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const runtime = document.createElement('script');
