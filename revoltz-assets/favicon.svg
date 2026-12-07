@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Revoltz</title>
+  <rect width="64" height="64" rx="12" fill="#05070a"/>
+  <path d="M18 47V17h17.5c7.3 0 11.5 3.6 11.5 9.1 0 4-2.3 6.9-6.4 8.2L49 47h-8.4l-7.2-11.7h-8V47H18Zm7.4-17.6h9.2c3.2 0 4.8-1.5 4.8-3.9 0-2.3-1.6-3.7-4.8-3.7h-9.2v7.6Z" fill="#dfe7e0"/>
+  <path d="M18 51h28" stroke="#c4f078" stroke-width="3" stroke-linecap="round"/>
+</svg>
