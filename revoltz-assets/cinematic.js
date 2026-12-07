@@ -11,7 +11,7 @@ const Q      = new URLSearchParams(location.search);
 const qs     = (k, d) => { const v = Q.get(k); return v === null ? d : v; };
 const qn     = (k, d) => { const v = Q.get(k); return v === null ? d : parseFloat(v); };
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COARSE = matchMedia('(hover: none)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches;
 const LOW_MEMORY = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 4;
 
 const clamp  = (v, a, b) => v < a ? a : (v > b ? b : v);
@@ -884,30 +884,58 @@ function wireFocus() {
 }
 
 function wireCursor() {
-  const dot = $('#cursor');
-  if (COARSE) { dot.style.display = 'none'; return; }
+  const dot = $('#cursor-dot'), ring = $('#cursor-ring');
+  if (COARSE || REDUCE || !dot || !ring) return;
   let x = vpW() / 2, y = vpH() / 2, tx2 = x, ty = y;
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
+  let cursorFrame = 0;
+  const deactivate = () => {
+    document.documentElement.classList.remove('cursor-active','cursor-hover');
+    cursorFrame && cancelAnimationFrame(cursorFrame);
+    cursorFrame = 0;
+  };
+  const activate = e => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') { deactivate(); return false; }
+    document.documentElement.classList.add('cursor-active');
     dot.classList.add('cursor-engaged');
     tx2 = e.clientX; ty = e.clientY;
+    dot.style.transform = 'translate3d(' + tx2.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0)';
     RIG.tmx = (e.clientX / vpW()) * 2 - 1;
     RIG.tmy = -((e.clientY / vpH()) * 2 - 1);
-  }, { passive: true });
-  $$('[data-cursor]').forEach(el => {
-    el.addEventListener('mouseenter', () => dot.classList.add('act'));
-    el.addEventListener('mouseleave', () => dot.classList.remove('act'));
-  });
-  let cursorFrame = 0;
+    return true;
+  };
   function tick() {
     cursorFrame = 0;
-    if (document.hidden) return;
-    x = lerp(x, tx2, .18); y = lerp(y, ty, .18);
-    dot.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    if (document.hidden || !document.documentElement.classList.contains('cursor-active')) return;
+    x += (tx2 - x) * .18; y += (ty - y) * .18;
+    ring.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
     if (Math.abs(x - tx2) + Math.abs(y - ty) > .4) cursorFrame = requestAnimationFrame(tick);
   }
-  addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !cursorFrame) cursorFrame = requestAnimationFrame(tick); }, { passive:true });
-  addEventListener('pagehide', () => cancelAnimationFrame(cursorFrame));
+  addEventListener('pointermove', e => { if (activate(e) && !cursorFrame) cursorFrame = requestAnimationFrame(tick); }, { passive: true });
+  document.addEventListener('pointerover', e => {
+    const target = e.target.closest?.('a,button,summary,select');
+    if (target && target !== e.relatedTarget?.closest?.('a,button,summary,select')) document.documentElement.classList.add('cursor-hover');
+  }, { passive: true });
+  document.addEventListener('pointerout', e => {
+    if (!e.relatedTarget || !e.relatedTarget.closest?.('a,button,summary,select')) document.documentElement.classList.remove('cursor-hover');
+    if (!e.relatedTarget) deactivate();
+  }, { passive: true });
+  document.addEventListener('focusin', e => { if (e.target.matches?.('a,button,summary,select')) document.documentElement.classList.add('cursor-hover'); });
+  document.addEventListener('focusout', e => { if (e.target.matches?.('a,button,summary,select')) document.documentElement.classList.remove('cursor-hover'); });
+  addEventListener('pointerleave', deactivate, { passive: true });
+  addEventListener('pagehide', deactivate);
+}
+
+function wireTouchFeedback() {
+  if (REDUCE || !matchMedia('(pointer: coarse)').matches) return;
+  $$('.primary-cta').forEach(el => el.addEventListener('pointerdown', event => {
+    const r = el.getBoundingClientRect();
+    const ripple = document.createElement('i');
+    ripple.className = 'tap-ripple';
+    ripple.style.left = (event.clientX - r.left) + 'px';
+    ripple.style.top = (event.clientY - r.top) + 'px';
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    el.append(ripple);
+  }, { passive: true }));
 }
 
 function wireSpotlights() {
@@ -1732,11 +1760,11 @@ function boot() {
   if (window.__revoltzLoaderTimedOut) return fallback(new Error('Scene startup timed out'));
   try {
     if (REDUCE) { measure(); wireNav(); fallback(new Error('Reduced motion')); return; }
-    wireReveals(); wireForegroundStages(); wireNav(); wireSpotlights();
+    wireReveals(); wireForegroundStages(); wireNav(); wireSpotlights(); wireTouchFeedback();
     if (desktopEffects) {
       wireCursor();
       makeGrain();
-      $$('.opening-scroll,.sales-button,.fin .cta').forEach(link => {
+      $$('.opening-scroll,.fin .cta').forEach(link => {
         link.addEventListener('pointermove',event => {
           const bounds = link.getBoundingClientRect();
           const x = (event.clientX-bounds.left)/bounds.width-.5;
@@ -1779,6 +1807,7 @@ function fallback(err) {
   console.error('[revoltz] showing static chapter posters', err);
   document.documentElement.classList.add('no-webgl');
   document.body.classList.add('no-webgl');
+  document.documentElement.classList.remove('cursor-active','cursor-hover');
   document.body.classList.remove('scene-active', 'scene-rendered', 'wordmark-live');
   document.dispatchEvent(new Event('revoltz-static'));
   preEl.classList.add('done');

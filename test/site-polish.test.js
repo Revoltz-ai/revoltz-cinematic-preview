@@ -25,7 +25,7 @@ test('form markup and wireContactForm remain byte-for-byte unchanged', () => {
 
 test('hero copy, local Lenis assets, anchors and contact-floor staging are present', () => {
   assert.match(html, /Premium websites, DineTap, ClinicTap and AI automation for businesses\./);
-  assert.match(html, /href="#portfolio">See our work/);
+  assert.match(html, /href="#portfolio"><span class="magnetic-inner">See our work/);
   assert.match(html, /04 \/ AI AUTOMATION/);
   assert.match(html, /Price depends on the work/);
   for (const id of ['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons'])
@@ -41,6 +41,11 @@ test('hero copy, local Lenis assets, anchors and contact-floor staging are prese
   assert.match(scene, /Math\.min\(2, Math\.max/);
   assert.match(scene, /webglcontextrestored/);
   assert.match(scene, /PERF\.post/);
+  assert.match(html, /href="#top" data-cursor>Replay the tour/);
+  assert.doesNotMatch(html, /Open work sample/);
+  assert.match(scene, /x \+= \(tx2 - x\) \* \.18/);
+  assert.match(scene, /pointer: coarse/);
+  assert.match(html, /html\.cursor-active,html\.cursor-active \*\{cursor:none/);
 });
 
 function audioHarness(audioPlay=()=>Promise.resolve()) {
