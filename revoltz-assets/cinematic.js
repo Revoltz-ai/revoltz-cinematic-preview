@@ -12,6 +12,7 @@ const qs     = (k, d) => { const v = Q.get(k); return v === null ? d : v; };
 const qn     = (k, d) => { const v = Q.get(k); return v === null ? d : parseFloat(v); };
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(hover: none)').matches;
+const LOW_MEMORY = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 4;
 
 const clamp  = (v, a, b) => v < a ? a : (v > b ? b : v);
 const sat    = v => clamp(v, 0, 1);
@@ -81,11 +82,12 @@ const canvas = document.getElementById('gl');
 const vpW = () => document.documentElement.clientWidth  || innerWidth;
 const vpH = () => document.documentElement.clientHeight || innerHeight;
 let renderer, scene, camera, maxAniso = 1;
-const HI = qs('q', COARSE || vpW() <= 820 ? 'low' : 'high');
+const MOBILE = COARSE || vpW() <= 820;
+const HI = qs('q', MOBILE || LOW_MEMORY ? 'low' : 'high');
 const LOW = HI === 'low';
 const WANT_POST    = qs('post', LOW ? '0' : '1') !== '0';
 const WANT_SHADOW  = qs('shadow', LOW ? '0' : '1') !== '0';
-const DPR_CAP      = Math.min(2, Math.max(.5, qn('dpr', LOW ? 1.5 : 1.8) || 1));
+const DPR_CAP      = Math.min(1.5, Math.max(.75, qn('dpr', LOW || LOW_MEMORY ? 1.25 : 1.8) || 1));
 /* the renderer trades resolution for frame rate on its own — the scene is
    fill-bound (five big alpha-blended veils plus a bloom chain), so pixels
    are the only knob worth turning on unknown hardware */
@@ -924,27 +926,29 @@ function buildCards() {
     c.layers.set(0);
     c.userData = { home: c.position.clone(), look: new THREE.Vector3(d.t[0], d.t[1], d.t[2]), push: 0, want: 0 };
     CARDS.push({ cam: c, el: el.querySelector('[data-frame]') || el, rect: null });
+    const control = el.querySelector('.showcase-preview');
     let previewTimer = 0;
     const preview = on => {
       c.userData.want = on ? 1 : 0;
       el.classList.toggle('previewing', on);
+      control?.setAttribute('aria-pressed', String(on));
     };
     el.addEventListener('mouseenter', () => preview(true));
     el.addEventListener('mouseleave', () => preview(false));
-    el.addEventListener('focus', () => preview(true));
-    el.addEventListener('blur', () => preview(false));
+    el.addEventListener('focusin', () => preview(true));
+    el.addEventListener('focusout', event => { if (!el.contains(event.relatedTarget)) preview(false); });
     el.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'mouse') {
+      if (event.pointerType !== 'mouse' && !event.target.closest?.('.showcase-preview')) {
         preview(true);
         clearTimeout(previewTimer);
         previewTimer = setTimeout(() => preview(false), 900);
       }
     }, { passive: true });
-    el.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        preview(!c.userData.want);
-      }
+    control?.addEventListener('click', event => {
+      event.stopPropagation();
+      preview(!c.userData.want);
+      clearTimeout(previewTimer);
+      if (c.userData.want) previewTimer = setTimeout(() => preview(false), 1400);
     });
   });
 }
