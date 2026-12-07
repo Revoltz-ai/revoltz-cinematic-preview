@@ -1124,7 +1124,7 @@ body.scene-active .page section.sec[data-cam]{
       <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="https://revoltz-ai.github.io/Revoltz/" target="_blank" rel="noopener" data-cursor>Open work sample <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
-      <div class="showcase-frame showcase-dinetap" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-dinetap.jpg" alt="DineTap landing page" loading="lazy" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the Chai Cafe DineTap floor" aria-pressed="false">Preview floor</button></div>
+      <div class="showcase-frame showcase-dinetap" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-dinetap.jpg" alt="DineTap landing page" loading="lazy" decoding="async" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the Chai Cafe DineTap floor" aria-pressed="false">Preview floor</button></div>
       <div class="showcase-content"><span class="status">live trial</span><h3>Chai Cafe</h3><p>Nandurbar QR menu trial with 126 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener" data-cursor>Open live trial <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="2">
@@ -1132,7 +1132,7 @@ body.scene-active .page section.sec[data-cam]{
       <div class="showcase-content"><span class="status">demo</span><h3>Cafe Chaska</h3><p>DineTap demo menu with about 62 items.</p><a href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener" data-cursor>Open demo menu <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="3">
-      <div class="showcase-frame showcase-clinic" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-clinictap.jpg" alt="ClinicTap landing page" loading="lazy" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the ClinicTap floor" aria-pressed="false">Preview floor</button></div>
+      <div class="showcase-frame showcase-clinic" data-frame><img class="showcase-image" src="revoltz-assets/portfolio-clinictap.jpg" alt="ClinicTap landing page" loading="lazy" decoding="async" width="1440" height="900"><button class="showcase-preview" type="button" aria-label="Preview the ClinicTap floor" aria-pressed="false">Preview floor</button></div>
       <div class="showcase-content"><span class="status">demo</span><h3>ClinicTap</h3><p>Clinic appointment demo.</p><a href="https://clinictap.onrender.com" target="_blank" rel="noopener" data-cursor>Open ClinicTap demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
     </article>
   </div>
@@ -1309,12 +1309,20 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     const status = document.getElementById('ambience-status');
     const AUDIO_URL = 'revoltz-assets/ambience.mp3';
     let context, gain, source, started = false, starting = false, muted = false, stopped = false;
+    let audioData, availability;
     const loadAudio = async () => {
       const response = await fetch(AUDIO_URL);
       if (!response.ok) throw new Error('Audio file unavailable');
       return response.arrayBuffer();
     };
-    const audioData = loadAudio().catch(() => null);
+    const probeAudio = async () => {
+      const response = await fetch(AUDIO_URL, {method:'HEAD', cache:'no-store'});
+      if (response.ok) return true;
+      if (response.status !== 405 && response.status !== 501) return false;
+      const ranged = await fetch(AUDIO_URL, {headers:{Range:'bytes=0-0'}, cache:'no-store'});
+      return ranged.ok;
+    };
+    const getAudioData = () => audioData || (audioData = loadAudio().catch(() => null));
     function syncUi() {
       if (stopped) return;
       const audible = started && !muted && context?.state === 'running';
@@ -1340,22 +1348,21 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
       removeGestures();
       toggle.hidden = true;
       status.hidden = false;
-      status.textContent = 'Sound unavailable';
+      status.textContent = 'audio unavailable';
       if (source) { try { source.stop(); } catch {} source.disconnect(); }
       if (context) { context.onstatechange = null; context.close().catch(() => {}); }
     }
     async function startAmbience() {
       if (stopped || started || starting) return;
       starting = true;
-      toggle.hidden = false;
       status.hidden = false;
       status.textContent = 'Starting sound…';
       try {
         // Unlock the context synchronously within the first user gesture.
         context = new AudioContextCtor();
         const unlocked = context.resume();
-        let data = await audioData;
-        if (!data) data = await loadAudio();
+        const data = await getAudioData();
+        if (!data) throw new Error('Audio file unavailable');
         await unlocked;
         const buffer = await context.decodeAudioData(data.slice(0));
         gain = context.createGain();
@@ -1367,6 +1374,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
         source.connect(gain);
         source.start();
         started = true;
+        toggle.hidden = false;
         context.onstatechange = syncUi;
         level(.9);
         removeGestures();
@@ -1389,9 +1397,14 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     document.addEventListener('pointerdown', onGesture, true);
     document.addEventListener('click', onGesture, true);
     document.addEventListener('keydown', onGesture, true);
-    audioData.then(data => {
-      if (!stopped && data) { toggle.hidden = false; status.hidden = false; syncUi(); }
-    });
+    const revealIfAvailable = () => {
+      availability = probeAudio().then(available => {
+        if (available && !stopped) { toggle.hidden = false; status.hidden = false; syncUi(); }
+        else if (!available) showUnavailable();
+      }).catch(showUnavailable);
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(revealIfAvailable, {timeout:2500});
+    else setTimeout(revealIfAvailable, 1500);
   }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).get('nogl') === '1') {
     fail();
