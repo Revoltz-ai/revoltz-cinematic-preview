@@ -1114,6 +1114,36 @@ body.scene-active .page section.sec[data-cam]{
   :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid CanvasText;outline-offset:3px}
   .portfolio-item,.pricing-scene>div,.story-panel,.front-desk{border:1px solid CanvasText}
 }
+
+/* Phone art direction: keep the frame airy enough for the building, reserve
+   the safe areas, and make the sticky directory a single calm rail. */
+.scene-rendered .hero::before{background:linear-gradient(90deg,rgba(3,6,9,.46),rgba(3,6,9,.12) 52%,transparent 84%)}
+#vignette{background:radial-gradient(125% 95% at 50% 42%,transparent 42%,rgba(2,4,6,.42) 100%)}
+.pricing-scene span,.pricing-scene small{color:#dbe9df}
+.pricing-scene p{color:#d8f59a}
+.pricing-note{color:#f0f7ec;font-weight:600;padding:10px 12px;border-left:2px solid var(--vermilion);background:rgba(196,240,120,.09)}
+.fin>.cta{background:var(--vermilion);border-color:var(--vermilion);color:#071018;box-shadow:0 12px 30px rgba(196,240,120,.2)}
+.fin>.cta:is(:hover,:focus-visible){background:#ddfaad;border-color:#ddfaad;color:#071018}
+.foot{padding-bottom:calc(clamp(26px,4vh,40px) + env(safe-area-inset-bottom))}
+
+@media(max-width:620px){
+  :root{--nav-h:72px}
+  .page .nav{height:72px;min-height:72px;padding-block:10px;gap:8px;overflow:hidden}
+  .page .brand{min-width:0;min-block-size:44px}
+  .page .brand-tx b{font-size:.82rem;letter-spacing:.18em;white-space:nowrap}
+  .page .nav-links{flex:1 1 auto;min-width:0;width:auto;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;padding:0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .page .nav-links::-webkit-scrollbar{display:none}
+  .page .nav-link{flex:0 0 auto;min-inline-size:44px;min-block-size:44px;padding:0 6px;font-size:.75rem;letter-spacing:.1em;white-space:nowrap}
+  .page .nav-link span{white-space:nowrap}
+  .page [id]{scroll-margin-top:calc(var(--sticky-header-height,72px) + 18px)}
+  .opening-overlay{padding:22px 18px 18px}
+  .opening-overlay p{max-width:34ch;margin-inline:auto;line-height:1.35;text-wrap:balance}
+  #ambience-toggle{right:18px;bottom:calc(env(safe-area-inset-bottom) + 104px)}
+  body.scene-active .page section.sec[data-cam]{padding-top:calc(clamp(170px,38svh,340px) + 24px);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .pricing-scene>div{padding-block:16px}
+  .pricing-note{margin-top:10px}
+  .foot-base{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
 </style>
 <noscript><style>
   #pre,#gl,#grain,.nav-burger,.peek-play{display:none!important}

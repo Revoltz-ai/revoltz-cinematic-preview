@@ -148,7 +148,7 @@ const WORLD = {};                 /* named handles the page can animate */
 
 function addAtriumDust() {
   if (!DUST_ENABLED || REDUCE || WORLD.dust || !scene) return;
-  const count = 32, random = mulberry32(0xd157);
+  const count = MOBILE ? 20 : 32, random = mulberry32(0xd157);
   const positions = new Float32Array(count * 3);
   const baseX = new Float32Array(count), baseY = new Float32Array(count), baseZ = new Float32Array(count);
   const speed = new Float32Array(count), phase = new Float32Array(count);
@@ -164,7 +164,7 @@ function addAtriumDust() {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({
-    color:0xffdda8, size:.025, transparent:true, opacity:.25, depthWrite:false
+    color:0xffc98d, size:MOBILE ? .019 : .025, transparent:true, opacity:MOBILE ? .18 : .25, depthWrite:false
   });
   const dust = new THREE.Points(geometry, material);
   dust.frustumCulled = false;
@@ -712,8 +712,9 @@ function layoutWord() {
   const distance = 50;
   const height = Math.tan(THREE.MathUtils.degToRad(tmpCam.fov/2)) * distance;
   const width = height * tmpCam.aspect;
-  const scale = width * 2 * (mobile > .25 ? .84 : .69) / WORD.ink.w;
+  const scale = width * 2 * (mobile > .25 ? .74 : .69) / WORD.ink.w;
   const baseline = new THREE.Vector3(-WORD.ink.cx*scale,-height*(mobile > .25 ? .63 : .66),-distance);
+  baseline.x -= width * mobile * .035;
   WORD.group.scale.setScalar(scale);
   WORD.group.quaternion.copy(tmpCam.quaternion);
   WORD.group.position.copy(tmpCam.localToWorld(baseline));
@@ -1400,12 +1401,12 @@ function resumeRendering() { if (!failed && !running && !document.hidden && scen
 const cityMat = (color, roughness = .8, metalness = .08) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const CITY_M = {
-  concrete: cityMat(0x182329), asphalt: cityMat(0x0c1419), steel: cityMat(0x243a40, .36, .72),
+  concrete: cityMat(0x21333a), asphalt: cityMat(0x0e181d), steel: cityMat(0x35515a, .34, .68),
   glass: new THREE.MeshBasicMaterial({ color: 0x13232a, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }),
   lime: new THREE.MeshBasicMaterial({ color: hdr(1.20, 2.0, .55), toneMapped: false }),
-  amber: new THREE.MeshBasicMaterial({ color: hdr(1.5, .64, .24), toneMapped: false }),
-  cream: cityMat(0xb5afa1), wood: cityMat(0x654c39), blue: cityMat(0x719c9e),
-  screen: new THREE.MeshBasicMaterial({ color: hdr(.25, .65, .60), toneMapped: false })
+  amber: new THREE.MeshBasicMaterial({ color: hdr(1.9, .82, .30), toneMapped: false }),
+  cream: cityMat(0xc1bbae), wood: cityMat(0x73503a), blue: cityMat(0x2a4b50),
+  screen: new THREE.MeshBasicMaterial({ color: hdr(.38, .90, .82), toneMapped: false })
 };
 function cityBox(parent, w, h, d, x, y, z, mat) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -1423,17 +1424,17 @@ function buildCityLights() {
   /* A shallow distance falloff gives the lobby a real night-air depth while
      keeping the near copy and building edges crisp. It matches the scene's
      clear colour so the far wall dissolves into the same night. */
-  scene.fog = new THREE.Fog(0x071018, LOW ? 20 : 28, LOW ? 132 : 160);
+  scene.fog = new THREE.Fog(0x071018, LOW ? 22 : 30, LOW ? 146 : 172);
   scene.background = new THREE.Color(0x071018);
-  scene.add(new THREE.HemisphereLight(0x8aaeb9, 0x1c120f, .68));
-  const key = new THREE.DirectionalLight(0x91bbc4, 1.18);
+  scene.add(new THREE.HemisphereLight(0x9cc7ce, 0x24150e, .82));
+  const key = new THREE.DirectionalLight(0xb0d4dc, 1.32);
   key.position.set(-14, 30, 18); key.target.position.set(0, 10, -30);
   scene.add(key.target); scene.add(key); WORLD.key = key;
   if (WANT_SHADOW) { key.castShadow = true; key.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024);
     Object.assign(key.shadow.camera, { left: -27, right: 27, top: 36, bottom: -12, near: 1, far: 95 }); }
-  [[0, 3, -19, 0xffad61, 2.5, 18], [0, 10, -19, 0xb8dcd0, 2.0, 17],
-   [0, 17, -19, 0x86bad0, 2.2, 17], [0, 24, -25, 0xffb96e, 1.6, 19],
-   [-10, 6, 3, 0xffb86e, 2.4, 22]].forEach(([x,y,z,c,intensity,range]) => {
+  [[0, 3, -19, 0xffad61, 3.25, 20], [0, 10, -19, 0xb8dcd0, 2.6, 19],
+   [0, 17, -19, 0x86bad0, 2.8, 21], [0, 24, -25, 0xffb96e, 2.1, 21],
+   [-10, 6, 3, 0xffb86e, 2.8, 25]].forEach(([x,y,z,c,intensity,range]) => {
     const l = new THREE.PointLight(c, intensity, range, 2); l.position.set(x,y,z); scene.add(l);
   });
 }
@@ -1448,7 +1449,9 @@ function buildCityStreet() {
   for (const side of [-1, 1]) for (let i = 0; i < (LOW ? 2 : 5); i++) {
     const x = side * (20 + i * 10), z = -28 - (i % 2) * 10;
     const h = 10 + rnd() * 17;
-    street.add(i%2 ? CITY_M.steel : CITY_M.concrete, 8.5, h, 10, x, h/2, z);
+    const facade = i%3 === 0 ? CITY_M.steel : (i%3 === 1 ? CITY_M.concrete : CITY_M.blue);
+    street.add(facade, 8.5, h, 10, x, h/2, z);
+    street.add(CITY_M.steel, 8.05, .16, 9.55, x, h + .08, z);
     for (let y = 2.5; y < h-1; y += 3.5) for (let dx of [-2.4, 0, 2.4]) {
       if (rnd() > .27) street.add(rnd()>.55 ? CITY_M.amber : CITY_M.screen,1.35,1.65,.045,x+dx,y,z+5.02);
     }
@@ -1459,7 +1462,7 @@ function buildCityStreet() {
   for (let i = 0; i < skyline; i++) {
     const x = (i - skyline / 2) * (LOW ? 12 : 6.2), h = 7 + rnd()*25;
     const z = -68-rnd()*12;
-    street.add(CITY_M.concrete, 5.2, h, 7, x, h/2, z);
+    street.add(i%3 === 0 ? CITY_M.blue : CITY_M.concrete, 5.2, h, 7, x, h/2, z);
     for (let y=3; y<h-2; y+=4) if (rnd()>.35)
       street.add(rnd()>.5 ? CITY_M.amber : CITY_M.screen,2.6,.8,.045,x,y,z+3.51);
   }
@@ -1542,15 +1545,18 @@ function roomPanel(name, floor, accent) {
     ctx.fillRect(28,35,65,3);
     ctx.font = '600 20px system-ui,sans-serif';
     ctx.fillText('REVOLTZ  /  ' + (floor === 0 ? 'GROUND' : floor <= 4 ? String(floor).padStart(2,'0') : 'EXIT'),28,68);
-    ctx.fillStyle = '#f0f4e9';
-    ctx.font = '700 40px system-ui,sans-serif';
+    ctx.fillStyle = '#f7fbef';
+    ctx.font = floor === 4 ? '800 34px system-ui,sans-serif' : '700 40px system-ui,sans-serif';
     ctx.fillText(name,28,132,456);
     ctx.fillStyle = accent;
-    for (let i=0; i<24; i++) {
-      const height = 3 + Math.round((1+Math.sin(i*1.42+phase*.51))*9);
-      ctx.globalAlpha = .22 + (i%5)*.12;
-      ctx.fillRect(28+i*19,214-height,12,height);
+    const bars = floor === 4 ? 12 : 24;
+    const step = 456 / bars;
+    for (let i=0; i<bars; i++) {
+      const height = 4 + Math.round((1+Math.sin(i*1.42+phase*.51))*7);
+      ctx.globalAlpha = floor === 4 ? .72 : .22 + (i%5)*.12;
+      ctx.fillRect(28+i*step,214-height,floor === 4 ? 19 : 12,height);
     }
+    if (floor === 4) { ctx.globalAlpha = .7; ctx.fillRect(28,216,456,1); }
     ctx.globalAlpha = 1;
     map.needsUpdate = true;
   };
@@ -1586,16 +1592,15 @@ function buildCityBuilding() {
   WORLD.floorMotion = [];
   scene.add(tower);
   const frame = boxBatches(tower);
-  const steel = cityMat(0x445d65,.34,.63);
-  const frameLight = cityMat(0x82959a,.31,.58);
-  const stone = cityMat(0x2b3b40,.71,.12);
+  const steel = cityMat(0x3a5660,.32,.62);
+  const frameLight = cityMat(0xa5c4c5,.26,.45);
+  const stone = cityMat(0x34494f,.71,.12);
   const threshold = cityMat(0x584a41,.67,.17);
   const facade = new THREE.MeshStandardMaterial({
-    color:0x91b4bd, envMap:WORLD.facadeEnvironment.texture, envMapIntensity:.82,
-    roughness:.29, metalness:.49, transparent:true, opacity:.24, depthWrite:false
+    color:0x6f9fa7, emissive:0x1c3e46, emissiveIntensity:.72,
+    envMap:WORLD.facadeEnvironment.texture, envMapIntensity:.92,
+    roughness:.34, metalness:.34, transparent:true, opacity:.46, depthWrite:true
   });
-  const sideGlass = facade.clone();
-  sideGlass.opacity = .32;
   const totalHeight = FLOOR_HEIGHT * FLOOR_NAMES.length;
   const grain = cvs(LOW ? 128 : 256, LOW ? 128 : 256);
   const ctx = grain.getContext('2d');
@@ -1634,7 +1639,6 @@ function buildCityBuilding() {
     frame.add(facade, i===0?19.85:26.96, i===0?5.82:6.03,.062,i===0?3.51:0,y+3.26,front+.045);
     if(i===0) frame.add(facade,2.13,5.82,.062,-12.49,y+3.26,front+.045);
     for (const x of [-13.52,13.52]) {
-      frame.add(sideGlass,.055,6.03,depth,x,y+3.23,middle);
       frame.add(steel,.30,.29,depth,x,y+.13,middle);
       for (let z=front-3; z>rear; z-=LOW?6:3) frame.add(frameLight,.15,6.08,.065,x,y+3.15,z);
     }
@@ -1644,9 +1648,9 @@ function buildCityBuilding() {
   frame.add(frameLight,27.7,.11,.22,0,totalHeight+.35,front);
   frame.add(steel,.15,4,.15,11.9,totalHeight+1.9,-29);
   frame.add(CITY_M.lime,3.2,.05,.15,10.1,totalHeight+.36,front+.16);
-  frame.add(new THREE.MeshBasicMaterial({color:0x101f26}),13.3,2.28,.28,0,totalHeight-1.52,front+.36);
-  const sign = cityText('REVOLTZ', 13.0, 2.9, '#d2f89b', 169);
-  sign.position.set(0,totalHeight-1.49,front+.515);
+  frame.add(new THREE.MeshBasicMaterial({color:0x0b2228}),15.2,2.44,.28,0,totalHeight-1.52,front+.36);
+  const sign = cityText('REVOLTZ', 15.0, 3.0, '#efffc5', 182);
+  sign.position.set(0,totalHeight-1.46,front+.55);
   WORLD.towerSign = sign;
   tower.add(sign);
   frame.finish();
@@ -1661,8 +1665,8 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   const colors = [0xb29068,0xd09253,0x7eb09d,0xcb976d,0x8aaeb0,0xa9b48a,0xcaab73];
   const palette = ['#a8c1ac','#efad6b','#a4d9c7','#eac091','#9ec9cb','#c2d79f','#f2cb94'];
   const tint = colors[index];
-  const warm = new THREE.MeshStandardMaterial({color:0xd4ba95,emissive:tint,emissiveIntensity:.35,roughness:.67});
-  const screen = new THREE.MeshStandardMaterial({color:0x232e32,emissive:0x9ec7b9,emissiveIntensity:.35,roughness:.43});
+  const warm = new THREE.MeshStandardMaterial({color:0xe0c18e,emissive:tint,emissiveIntensity:.58,roughness:.61});
+  const screen = new THREE.MeshStandardMaterial({color:0x304b4d,emissive:0x68d3ba,emissiveIntensity:.58,roughness:.38});
   const wood = cityMat(index===1 ? 0x76543c : 0x68564a,.66,.02);
   const fabric = cityMat(index===6 ? 0x556b57 : 0x344d52,.91,.01);
   const wall = cityMat(0x3f5054,.8,.03);
@@ -1730,8 +1734,6 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
     boxes.add(wood,5.4,1.02,.9,2.8,y+.54,-27.25);
     boxes.add(steel,5.15,.055,.72,2.8,y+1.08,-27.25);
     boxes.add(screen,1.75,.9,.08,2.8,y+1.62,-27.72);
-    boxes.add(CITY_M.lime,.18,.72,.12,.92,y+1.48,-27.72);
-    boxes.add(CITY_M.lime,.72,.18,.12,.92,y+1.48,-27.72);
     const clinicSign = cityText('CLINICTAP',4.6,1.02,'#b8e7d2',68);
     clinicSign.position.set(.4,y+4.62,rear+.45); room.add(clinicSign);
   }
@@ -1788,6 +1790,7 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   const art = roomPanel(FLOOR_NAMES[index],index,palette[index]);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(7.9,3.65),
     new THREE.MeshBasicMaterial({map:art.map,toneMapped:false,transparent:true}));
+  if (index === 4) panel.rotation.y = -.24;
   WORLD.floorMotion.push({panel,tablet,draw:art.draw,phase:-1,tabletY:tablet.position.y});
   // The contact wall projects toward the camera; keep its panel in front of the wall face.
   panel.position.set(.8,y+2.76,rear+(index===6?.62:.43));
@@ -1825,17 +1828,12 @@ function buildWalkInFigure() {
   figure.position.set(-5.2,0,8);
 }
 function buildCityAtmosphere() {
-  const rnd=mulberry32(500), n=LOW?80:160, p=new Float32Array(n*3);
+  const rnd=mulberry32(500), n=LOW_MEMORY ? 48 : 84, p=new Float32Array(n*3);
   for(let i=0;i<n;i++) { p[i*3]=(rnd()-.5)*70;p[i*3+1]=rnd()*30;p[i*3+2]=-10-rnd()*80; }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));
-  const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xd9baa0,size:.055,transparent:true,opacity:.55,sizeAttenuation:true,depthWrite:false}));
+  const dust=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffc98d,size:.042,transparent:true,opacity:.22,sizeAttenuation:true,depthWrite:false}));
   scene.add(dust);
-  const steam=tx(texGlow('rgba(180,215,210,.34)','rgba(140,170,180,.05)'));
   WORLD.haze=[];
-  for(let i=0;i<4;i++) {
-    const h=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshBasicMaterial({map:steam,transparent:true,depthWrite:false,opacity:.11,blending:THREE.AdditiveBlending,fog:false}));
-    h.position.set(-8+i*5,2+i*.8,-13-i*7);h.userData={x0:h.position.x,sp:.08,ph:i*1.8};scene.add(h);WORLD.haze.push(h);
-  }
 }
 
 /* ====================================================== atmosphere accents */
@@ -1877,7 +1875,7 @@ function addWarmFixtures(group) {
     roughness:.64, metalness:.18
   });
   const lampMat = new THREE.MeshStandardMaterial({
-    color:0x6a3821, emissive:0xff8a4e, emissiveIntensity:1.65,
+    color:0x6a3821, emissive:0xff8a4e, emissiveIntensity:2.15,
     roughness:.54, metalness:.08
   });
   [-8.5,0,8.5].forEach(x => {
