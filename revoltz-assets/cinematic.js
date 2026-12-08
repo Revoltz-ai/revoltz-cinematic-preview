@@ -732,6 +732,23 @@ function layoutWord() {
 const $  = s => document.querySelector(s);
 const $$ = s => [].slice.call(document.querySelectorAll(s));
 const nav = $('#nav'), preEl = $('#pre'), preFill = $('#pre-fill');
+const floorIndicator = $('#floor-indicator');
+const FLOOR_LABELS = ['00 / ENTRANCE','01 / LOBBY','02 / DINETAP','03 / CLINICTAP','04 / WORK','05 / ROOFTOP','06 / DIRECTORY','07 / FRONT DESK','08 / EXIT'];
+let activeFloorIndicator = -1;
+function syncFloorIndicator(index) {
+  if (!floorIndicator) return;
+  const label = FLOOR_LABELS[clamp(index,0,FLOOR_LABELS.length - 1)] || FLOOR_LABELS[0];
+  const text = floorIndicator.querySelector('span');
+  if (!text || text.textContent === label) return;
+  activeFloorIndicator = index;
+  floorIndicator.classList.add('is-changing');
+  if (typeof text.animate === 'function' && !REDUCE) {
+    const animation = text.animate([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}], {duration:260,easing:'ease-out',fill:'both'});
+    animation.finished.catch(() => {});
+  }
+  text.textContent = label;
+  requestAnimationFrame(() => floorIndicator.classList.remove('is-changing'));
+}
 
 function wireReveals() {
   splitHeadingWords();
@@ -751,6 +768,39 @@ function wireReveals() {
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: .04 });
   items.forEach(el => { if (!el.closest('#hero')) io.observe(el); });
+}
+
+function wireFaq() {
+  const rows = $$('.story-faq details');
+  if (!rows.length) return;
+  document.documentElement.classList.add('faq-enhanced');
+  const animations = new WeakMap();
+  const setOpen = (row, open) => {
+    const body = row.querySelector(':scope > p');
+    if (!body) { row.open = open; return; }
+    animations.get(row)?.cancel();
+    if (!open) {
+      row.open = true;
+      const height = body.scrollHeight;
+      if (REDUCE) { body.style.maxHeight = '0px'; body.style.opacity = '0'; row.open = false; return; }
+      const animation = body.animate([{maxHeight:height+'px',opacity:1},{maxHeight:'0px',opacity:0}], {duration:260,easing:'ease-out',fill:'forwards'});
+      animations.set(row, animation);
+      animation.finished.then(() => { if (animations.get(row) === animation) { row.open = false; body.style.maxHeight = ''; body.style.opacity = ''; animations.delete(row); } }).catch(() => {});
+      return;
+    }
+    rows.forEach(other => { if (other !== row && other.open) setOpen(other, false); });
+    row.open = true;
+    body.style.maxHeight = '0px'; body.style.opacity = '0';
+    const height = body.scrollHeight;
+    if (REDUCE) { body.style.maxHeight = ''; body.style.opacity = ''; return; }
+    const animation = body.animate([{maxHeight:'0px',opacity:0},{maxHeight:height+'px',opacity:1}], {duration:300,easing:'ease-out',fill:'forwards'});
+    animations.set(row, animation);
+    animation.finished.then(() => { if (animations.get(row) === animation) { body.style.maxHeight = ''; body.style.opacity = ''; animations.delete(row); } }).catch(() => {});
+  };
+  rows.forEach(row => row.querySelector('summary')?.addEventListener('click', event => {
+    event.preventDefault();
+    setOpen(row, !row.open);
+  }));
 }
 
 /* Word-level masks let every display heading arrive at a human reading pace.
@@ -1044,10 +1094,19 @@ function wireTouchFeedback() {
 function wireSpotlights() {
   if (REDUCE || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   $$('.portfolio-item,.pricing-scene>div').forEach(card => {
+    const inner = card.matches('.portfolio-item') ? card.querySelector(':scope > .press-inner') : null;
     card.addEventListener('pointermove', event => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--spot-x', ((event.clientX - r.left) / r.width * 100).toFixed(1) + '%');
       card.style.setProperty('--spot-y', ((event.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      if (inner) {
+        inner.style.setProperty('--tilt-x', clamp((event.clientX - (r.left + r.width / 2)) / r.width * 8, -4, 4).toFixed(2) + 'deg');
+        inner.style.setProperty('--tilt-y', clamp((r.top + r.height / 2 - event.clientY) / r.height * 8, -4, 4).toFixed(2) + 'deg');
+      }
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => {
+      inner?.style.removeProperty('--tilt-x');
+      inner?.style.removeProperty('--tilt-y');
     }, { passive: true });
   });
 }
@@ -1308,6 +1367,7 @@ function updateWorld(dt) {
   WORLD.towerSign.material.opacity = REDUCE ? .98 : .90 + .09*Math.sin(clock*1.1) + .018*Math.sin(clock*6);
   WORLD.towerSign.scale.y = REDUCE ? 1 : 1 + .008 * Math.sin(clock * 1.1);
   const arrived = Math.min(SECS.length - 1, Math.floor(RIG.smooth + .12));
+  if (arrived !== activeFloorIndicator) syncFloorIndicator(arrived);
   if (arrived !== activeRoom) { activeRoom = arrived; revealRoomTitle(arrived); }
   for (let i = activeReveal + 1; i <= arrived; i++) SECS[i].classList.add('floor-arrived');
   activeReveal = Math.max(activeReveal, arrived);
@@ -2049,6 +2109,9 @@ function boot() {
   watchdog = window.__revoltzLoaderTimeout;
   if (window.__revoltzLoaderTimedOut) return fallback(new Error('Scene startup timed out'));
   try {
+    wireFaq();
+    if (document.documentElement.classList.contains('preloader-skip')) preEl.classList.add('done');
+    else setTimeout(() => preEl.classList.add('done'), 900);
     if (REDUCE) { measure(); wireNav(); fallback(new Error('Reduced motion')); return; }
     wireReveals(); wireForegroundStages(); wireNav(); wireSpotlights(); wireTouchFeedback();
     if (desktopEffects) {
