@@ -776,7 +776,7 @@ function splitHeadingWords() {
 
 let heroSplit = null;
 function loadHeroHeadlineSplit() {
-  const headline = $('#opening-title');
+  const headline = $('#hero-tagline');
   if (REDUCE || !headline || !headline.textContent.trim()) return;
   const phrase = headline.textContent.replace(/\s+/g, ' ').trim();
   headline.setAttribute('aria-label', phrase);
@@ -1243,6 +1243,7 @@ let activeReveal = 0;
 function updateWorld(dt) {
   WORLD.uT.value = clock;
   updateAtriumDust();
+  updateAtmosphereEffects();
 
   // One visitor leads the entire tour; floor changes happen at the same
   // shaft passage as the camera, so there is never a duplicate figure.
@@ -1419,7 +1420,10 @@ function cityText(text, w, h, color, size = 92) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tx(c), transparent: true, depthWrite: false, toneMapped: false }));
 }
 function buildCityLights() {
-  scene.fog = new THREE.FogExp2(0x0c1921, LOW ? .0063 : .0058);
+  /* A shallow distance falloff gives the lobby a real night-air depth while
+     keeping the near copy and building edges crisp. It matches the scene's
+     clear colour so the far wall dissolves into the same night. */
+  scene.fog = new THREE.Fog(0x0c1921, LOW ? 16 : 22, LOW ? 86 : 118);
   scene.background = new THREE.Color(0x0c1921);
   scene.add(new THREE.HemisphereLight(0x668fa0, 0x1b110e, .52));
   const key = new THREE.DirectionalLight(0x8bb1bd, 1.05);
@@ -1834,11 +1838,232 @@ function buildCityAtmosphere() {
   }
 }
 
+/* ====================================================== atmosphere accents */
+/* These are deliberately one small, disposable layer. No images or second
+   renderer are involved; every texture below is painted into an offscreen 2D
+   canvas and uploaded through the existing texture helper. */
+function texLeaf() {
+  const c = cvs(64,64), x = c.getContext('2d');
+  x.clearRect(0,0,64,64);
+  x.save(); x.translate(32,32); x.rotate(-.18);
+  x.beginPath();
+  x.moveTo(0,-24); x.bezierCurveTo(18,-14,20,5,0,24);
+  x.bezierCurveTo(-20,5,-18,-14,0,-24); x.closePath();
+  const fill = x.createLinearGradient(-16,-18,17,18);
+  fill.addColorStop(0,'rgba(255,198,112,.96)');
+  fill.addColorStop(.55,'rgba(213,107,55,.9)');
+  fill.addColorStop(1,'rgba(128,57,38,.82)');
+  x.fillStyle = fill; x.fill();
+  x.strokeStyle = 'rgba(255,225,155,.72)'; x.lineWidth = 1.5; x.stroke();
+  x.beginPath(); x.moveTo(0,-20); x.lineTo(0,20); x.stroke();
+  x.restore();
+  return c;
+}
+
+function texFloorPool() {
+  const S = 256, c = cvs(S,S), x = c.getContext('2d');
+  const g = x.createRadialGradient(S*.5,S*.45,0,S*.5,S*.45,S*.5);
+  g.addColorStop(0,'rgba(255,174,92,.34)');
+  g.addColorStop(.24,'rgba(236,135,63,.18)');
+  g.addColorStop(.62,'rgba(194,93,45,.055)');
+  g.addColorStop(1,'rgba(110,52,30,0)');
+  x.fillStyle = g; x.fillRect(0,0,S,S);
+  return c;
+}
+
+function addWarmFixtures(group) {
+  const frameMat = new THREE.MeshStandardMaterial({
+    color:0x2e3939, emissive:0x28160f, emissiveIntensity:.32,
+    roughness:.64, metalness:.18
+  });
+  const lampMat = new THREE.MeshStandardMaterial({
+    color:0x6a3821, emissive:0xff8a4e, emissiveIntensity:1.65,
+    roughness:.54, metalness:.08
+  });
+  [-8.5,0,8.5].forEach(x => {
+    const fixture = new THREE.Group();
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.78,6),frameMat);
+    stem.position.y = .39; fixture.add(stem);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.27,.2,.10,8),frameMat);
+    cap.position.y = -.02; fixture.add(cap);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,.38,8),lampMat);
+    lamp.position.y = -.25; fixture.add(lamp);
+    fixture.position.set(x,5.85,-28.2);
+    fixture.traverse(node => { node.castShadow = false; node.receiveShadow = false; });
+    group.add(fixture);
+  });
+}
+
+function addFloorPools(group) {
+  const map = tx(texFloorPool(),{srgb:false});
+  const material = new THREE.MeshBasicMaterial({
+    map, transparent:true, opacity:.7, depthWrite:false,
+    blending:THREE.AdditiveBlending, toneMapped:false
+  });
+  [[-8.5,-28.2,3.6,2.5],[0,-33.5,4.4,2.8],[8.5,-28.2,3.6,2.5]].forEach(([x,z,w,d]) => {
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);
+    pool.rotation.x = -Math.PI/2;
+    pool.position.set(x,.035,z);
+    pool.renderOrder = 1;
+    group.add(pool);
+  });
+}
+
+function buildLeaves(group) {
+  const count = REDUCE ? 5 : (MOBILE || LOW_MEMORY ? 28 : 42);
+  const geometry = new THREE.PlaneGeometry(.34,.56);
+  const material = new THREE.MeshBasicMaterial({
+    map:tx(texLeaf(),{srgb:false}), transparent:true, opacity:.86,
+    depthWrite:false, side:THREE.DoubleSide, toneMapped:false
+  });
+  const mesh = new THREE.InstancedMesh(geometry,material,count);
+  mesh.frustumCulled = false;
+  if (mesh.instanceMatrix.setUsage && THREE.DynamicDrawUsage) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const random = mulberry32(0x1eaf);
+  const data = {
+    x:new Float32Array(count), y:new Float32Array(count), z:new Float32Array(count),
+    speed:new Float32Array(count), phase:new Float32Array(count), sway:new Float32Array(count),
+    spin:new Float32Array(count), scale:new Float32Array(count)
+  };
+  for (let i=0;i<count;i++) {
+    data.x[i] = -15 + random()*30;
+    data.y[i] = 1.4 + random()*10.2;
+    data.z[i] = -4 + random()*14;
+    data.speed[i] = .16 + random()*.18;
+    data.phase[i] = random(); data.sway[i] = .35 + random()*.55;
+    data.spin[i] = random() * TAU; data.scale[i] = .72 + random()*.48;
+  }
+  mesh.userData = data;
+  group.add(mesh); WORLD.leaves = mesh;
+  updateLeaves();
+}
+
+function updateLeaves() {
+  const mesh = WORLD.leaves;
+  if (!mesh) return;
+  const data = mesh.userData;
+  const dummy = WORLD.leafDummy || (WORLD.leafDummy = new THREE.Object3D());
+  const local = WORLD.leafLocal || (WORLD.leafLocal = new THREE.Quaternion());
+  const euler = WORLD.leafEuler || (WORLD.leafEuler = new THREE.Euler());
+  for (let i=0;i<data.x.length;i++) {
+    let x, y, z, rotation;
+    if (REDUCE) {
+      x = -10 + (i%3)*7.5; y = .07; z = -5 + Math.floor(i/3)*4.2; rotation = data.spin[i];
+      euler.set(-Math.PI/2,0,rotation);
+      dummy.quaternion.setFromEuler(euler);
+    } else {
+      const fall = (clock*data.speed[i] + data.phase[i]) % 1;
+      x = data.x[i] + Math.sin(clock*.48 + data.phase[i]*TAU) * data.sway[i];
+      y = 12.0 - fall * 11.1;
+      z = data.z[i] + Math.cos(clock*.23 + data.phase[i]*TAU) * .45;
+      rotation = data.spin[i] + clock * (.08 + data.speed[i]*.22);
+      euler.set(Math.sin(clock*.31 + data.phase[i])*.16, Math.cos(clock*.22 + data.phase[i])*.12, rotation);
+      local.setFromEuler(euler);
+      dummy.quaternion.copy(camera.quaternion).multiply(local);
+    }
+    dummy.position.set(x,y,z); dummy.scale.setScalar(data.scale[i]); dummy.updateMatrix();
+    mesh.setMatrixAt(i,dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+}
+
+function buildRain(group) {
+  if (REDUCE) return;
+  const count = LOW || MOBILE ? 40 : 72;
+  const positions = new Float32Array(count*6);
+  const random = mulberry32(0x7a1d);
+  const data = {x:new Float32Array(count), y:new Float32Array(count), z:new Float32Array(count), speed:new Float32Array(count), phase:new Float32Array(count)};
+  for (let i=0;i<count;i++) {
+    data.x[i] = 14.2 + random()*2.6;
+    data.y[i] = .5 + random()*5.7;
+    data.z[i] = -36 + random()*12;
+    data.speed[i] = .55 + random()*.6; data.phase[i] = random();
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const material = new THREE.LineBasicMaterial({color:0xa4d1d0,transparent:true,opacity:.24,depthWrite:false});
+  const rain = new THREE.LineSegments(geometry,material);
+  rain.frustumCulled = false; rain.visible = false;
+  rain.userData = data; group.add(rain); WORLD.rain = rain;
+  updateRain();
+}
+
+function updateRain() {
+  const rain = WORLD.rain;
+  if (!rain) return;
+  const visible = !REDUCE && !PERF.simplified && RIG.smooth > .62 && RIG.smooth < 1.58;
+  rain.visible = visible;
+  if (!visible) return;
+  const data = rain.userData, positions = rain.geometry.attributes.position.array;
+  for (let i=0;i<data.x.length;i++) {
+    const y = 6.5 - ((clock*data.speed[i] + data.phase[i]) % 1) * 6.1;
+    const k = i*6;
+    positions[k] = data.x[i]; positions[k+1] = y; positions[k+2] = data.z[i];
+    positions[k+3] = data.x[i] + Math.sin(clock*.7 + data.phase[i])* .035;
+    positions[k+4] = y - .62; positions[k+5] = data.z[i];
+  }
+  rain.geometry.attributes.position.needsUpdate = true;
+}
+
+function addCenterpiece(group) {
+  const sculpture = new THREE.Group();
+  const dark = new THREE.MeshStandardMaterial({color:0x263737,emissive:0x25140d,emissiveIntensity:.38,roughness:.48,metalness:.52});
+  const glow = new THREE.MeshStandardMaterial({color:0x6d3b20,emissive:0xff9958,emissiveIntensity:1.9,roughness:.5,metalness:.08});
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.7,6),dark); rod.position.y=.85; sculpture.add(rod);
+  const crown = new THREE.Mesh(new THREE.TorusGeometry(.72,.055,6,16),dark); crown.rotation.x=Math.PI/2; crown.position.y=.12; sculpture.add(crown);
+  const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),glow); lantern.position.y=-.28; sculpture.add(lantern);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.58,.7,.12,8),dark); base.position.y=-.72; sculpture.add(base);
+  sculpture.position.set(-1.0,5.25,-32.0);
+  sculpture.traverse(node => { node.castShadow=false; node.receiveShadow=false; });
+  group.add(sculpture); WORLD.centerpiece = sculpture;
+}
+
+function updateCenterpiece() {
+  const sculpture = WORLD.centerpiece;
+  if (!sculpture) return;
+  const visible = REDUCE || (RIG.smooth > .38 && RIG.smooth < 1.72 && !PERF.simplified);
+  sculpture.visible = visible;
+  if (REDUCE) { sculpture.rotation.set(0,0,0); return; }
+  if (visible) {
+    sculpture.rotation.z = Math.sin(clock*.18) * .028;
+    sculpture.rotation.x = Math.sin(clock*.12 + .7) * .012;
+  } else sculpture.rotation.set(0,0,0);
+}
+
+function buildAtmosphereEffects() {
+  const group = new THREE.Group(); group.name = 'original atmosphere accents';
+  scene.add(group); WORLD.atmosphere = group;
+  addWarmFixtures(group); addFloorPools(group); buildLeaves(group); buildRain(group); addCenterpiece(group);
+}
+
+function updateAtmosphereEffects() {
+  updateLeaves(); updateRain(); updateCenterpiece();
+}
+
+function disposeAtmosphereEffects() {
+  const group = WORLD.atmosphere;
+  if (!group) return;
+  scene?.remove(group);
+  const materials = new Set();
+  group.traverse(node => {
+    node.geometry?.dispose();
+    if (node.material) {
+      const list = Array.isArray(node.material) ? node.material : [node.material];
+      list.forEach(material => {
+        if (materials.has(material)) return;
+        materials.add(material); material.map?.dispose(); material.dispose();
+      });
+    }
+  });
+  WORLD.atmosphere = null; WORLD.leaves = null; WORLD.rain = null; WORLD.centerpiece = null;
+}
+
 const JOBS = [
   ['Lighting the street', () => { initGL(); WORLD.uT = {value:0}; buildRig(); buildCityLights(); }],
   ['Opening the street', () => buildCityStreet()],
   ['Setting reflections', () => buildFacadeEnvironment()],
   ['Raising Revoltz', () => buildCityBuilding()],
+  ['Adding atmosphere', () => buildAtmosphereEffects()],
   ['Entering the building', () => buildWalkInFigure()],
   ['Filling the air', () => { buildWordmark(); if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
   ['Finishing the frame', () => {
@@ -1902,6 +2127,7 @@ function fallback(err) {
   failed = true;
   clearTimeout(watchdog);
   disposeAtriumDust();
+  disposeAtmosphereEffects();
   stopRendering();
   console.error('[revoltz] showing static chapter posters', err);
   document.documentElement.classList.add('no-webgl');
