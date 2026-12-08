@@ -88,7 +88,8 @@ const HI = qs('q', MOBILE || LOW_MEMORY ? 'low' : 'high');
 const LOW = HI === 'low';
 const WANT_POST    = qs('post', LOW ? '0' : '1') !== '0';
 const WANT_SHADOW  = qs('shadow', LOW ? '0' : '1') !== '0';
-const DPR_CAP      = Math.min(2, Math.max(.75, qn('dpr', LOW || LOW_MEMORY ? 1.25 : 1.8) || 1));
+const DEFAULT_DPR  = LOW_MEMORY ? 1.25 : (MOBILE ? 1.5 : 1.8);
+const DPR_CAP      = Math.min(2, Math.max(.75, qn('dpr', DEFAULT_DPR) || DEFAULT_DPR));
 /* the renderer trades resolution for frame rate on its own — the scene is
    fill-bound (five big alpha-blended veils plus a bloom chain), so pixels
    are the only knob worth turning on unknown hardware */
@@ -1293,9 +1294,9 @@ function updateWorld(dt) {
     const wake = Math.max(.13, proximity);
     const flicker = 1 + .034 * Math.sin(clock * 2.25 + index * 1.27) + .016 * Math.sin(clock * 5.7 + index);
     materials.forEach(material => { material.emissiveIntensity = (.28 + wake * 1.38) * (REDUCE ? 1 : flicker); });
-    if (WORLD.roomLights?.[index]) WORLD.roomLights[index].intensity = (REDUCE ? 1 : flicker) * (.42 + wake * .82);
+    if (WORLD.roomLights?.[index]) WORLD.roomLights[index].intensity = (REDUCE ? 1 : flicker) * (.66 + wake * 1.12);
     const motion = WORLD.floorMotion[index];
-    motion.panel.material.opacity = .78 + proximity * (.20 + .02*Math.sin(clock*2.4+index));
+    motion.panel.material.opacity = motion.solid ? 1 : .78 + proximity * (.20 + .02*Math.sin(clock*2.4+index));
     motion.tablet.position.y = motion.tabletY + proximity*(.015+.014*Math.sin(clock*.81+index));
     motion.tablet.rotation.z = proximity*.09*Math.sin(clock*.64+index);
     const phase = Math.floor(clock*(LOW?.55:1.15));
@@ -1550,6 +1551,7 @@ function buildFacadeEnvironment() {
 function roomPanel(name, floor, accent) {
   const S = 2, texture = cvs(512*S,256*S);
   const ctx = texture.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
   const wash = ctx.createLinearGradient(0,0,512*S,256*S);
   wash.addColorStop(0,'#253b44');
   wash.addColorStop(1,'#101d25');
@@ -1557,22 +1559,37 @@ function roomPanel(name, floor, accent) {
   const draw = phase => {
     ctx.fillStyle = wash;
      ctx.fillRect(0,0,512*S,256*S);
-    ctx.fillStyle = accent;
+     ctx.fillStyle = accent;
+     ctx.textAlign = 'center';
      ctx.fillRect(28*S,35*S,65*S,3*S);
-     ctx.font = '600 ' + (20*S) + 'px system-ui,sans-serif';
-     ctx.fillText('REVOLTZ  /  ' + (floor === 0 ? 'GROUND' : floor <= 4 ? String(floor).padStart(2,'0') : 'EXIT'),28*S,68*S);
+     ctx.font = '700 ' + (18*S) + 'px system-ui,sans-serif';
+     ctx.fillText('REVOLTZ  /  ' + (floor === 0 ? 'GROUND' : floor <= 4 ? String(floor).padStart(2,'0') : 'EXIT'),256*S,68*S,456*S);
     ctx.fillStyle = '#f7fbef';
-     ctx.font = floor === 4 ? '800 ' + (34*S) + 'px system-ui,sans-serif' : '700 ' + (40*S) + 'px system-ui,sans-serif';
-     ctx.fillText(name,28*S,132*S,456*S);
+     ctx.font = floor === 4 ? '800 ' + (26*S) + 'px system-ui,sans-serif' : '700 ' + (36*S) + 'px system-ui,sans-serif';
+     ctx.fillText(floor === 4 ? 'ROOFTOP / PRICING' : name,256*S,132*S,448*S);
+     ctx.textAlign = 'left';
     ctx.fillStyle = accent;
-    const bars = floor === 4 ? 12 : 24;
-     const step = 456*S / bars;
-    for (let i=0; i<bars; i++) {
-      const height = 4 + Math.round((1+Math.sin(i*1.42+phase*.51))*7);
-      ctx.globalAlpha = floor === 4 ? .72 : .22 + (i%5)*.12;
-       ctx.fillRect(28*S+i*step,214*S-height*S,floor === 4 ? 19*S : 12*S,height*S);
+     const bars = floor === 4 ? 10 : floor === 5 ? 0 : 16;
+     const step = bars ? 456*S / bars : 0;
+     if (floor === 5) {
+       ctx.globalAlpha = .55;
+       ctx.fillRect(28*S,214*S,456*S,2*S);
+       ctx.globalAlpha = .9;
+       ctx.fillRect(28*S,214*S,108*S,4*S);
+     } else for (let i=0; i<bars; i++) {
+       const height = 5 + Math.round((1+Math.sin(i*1.42+phase*.51))*6);
+       ctx.globalAlpha = floor === 4 ? .78 : .34 + (i%4)*.11;
+       ctx.fillRect(28*S+i*step,214*S-height*S,floor === 4 ? 22*S : 16*S,height*S);
     }
      if (floor === 4) { ctx.globalAlpha = .7; ctx.fillRect(28*S,216*S,456*S,1*S); }
+     if (floor === 5) {
+       const edge = ctx.createRadialGradient(256*S,128*S,48*S,256*S,128*S,310*S);
+       edge.addColorStop(0,'rgba(0,0,0,.82)'); edge.addColorStop(.7,'rgba(0,0,0,.62)');
+       edge.addColorStop(1,'rgba(0,0,0,0)');
+       ctx.globalCompositeOperation = 'destination-in';
+       ctx.fillStyle = edge; ctx.fillRect(0,0,512*S,256*S);
+       ctx.globalCompositeOperation = 'source-over';
+     }
     ctx.globalAlpha = 1;
     map.needsUpdate = true;
   };
@@ -1607,6 +1624,7 @@ function buildCityBuilding() {
   WORLD.floorLights = [];
   WORLD.floorMotion = [];
   WORLD.roomLights = [];
+  WORLD.fixtureHalos = [];
   scene.add(tower);
   const frame = boxBatches(tower);
   const steel = cityMat(0x3a5660,.32,.62);
@@ -1688,9 +1706,10 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   const floorWash = new THREE.MeshStandardMaterial({color:0x879b94,map:WORLD.floorMap,emissive:0x70472e,emissiveIntensity:.42,roughness:.76});
   const qrMaterial = index === 1 ? makeQrMaterial() : null;
   WORLD.floorLights.push([warm,screen,floorWash]);
-  const ceilingGlow = new THREE.PointLight(index % 2 ? 0xffbd78 : 0xffd09a, LOW ? .72 : .98, LOW ? 12 : 16, 2);
+  const ceilingGlow = new THREE.PointLight(index % 2 ? 0xffbd78 : 0xffd09a, LOW ? .86 : 1.18, LOW ? 13 : 17, 2);
   ceilingGlow.position.set(index % 2 ? -2.6 : 2.6, y + 5.2, -30.4);
   room.add(ceilingGlow); WORLD.roomLights.push(ceilingGlow);
+  boxes.add(warm,20.0,.035,18.2,3.15,y+6.15,-32.18);
   // The front-left slab cut-out is continuous from lobby to rooftop.
   frame.add(stone,20.4,.26,22.4,3.26,y-.1,-32.23);
   frame.add(stone,6.4,.26,14.8,-10.12,y-.1,-36.1);
@@ -1806,8 +1825,8 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   const art = roomPanel(FLOOR_NAMES[index],index,palette[index]);
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(7.9,3.65),
     new THREE.MeshBasicMaterial({map:art.map,toneMapped:false,transparent:true}));
-  if (index === 4) panel.rotation.y = -.24;
-  WORLD.floorMotion.push({panel,tablet,draw:art.draw,phase:-1,tabletY:tablet.position.y});
+  if (index === 4) panel.rotation.y = 0;
+  WORLD.floorMotion.push({panel,tablet,draw:art.draw,phase:-1,tabletY:tablet.position.y,solid:index===5});
   // The contact wall projects toward the camera; keep its panel in front of the wall face.
   panel.position.set(.8,y+2.76,rear+(index===6?.62:.43));
   room.add(panel);
@@ -1876,6 +1895,8 @@ function addWarmFixtures(group) {
     color:0x6a3821, emissive:0xff8a4e, emissiveIntensity:2.15,
     roughness:.54, metalness:.08
   });
+  const haloMap = tx(texGlow('rgba(255,210,138,1)','rgba(255,150,74,.40)'),{srgb:false});
+  const haloMaterial = new THREE.SpriteMaterial({map:haloMap,color:0xffc07b,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
   const xs = MOBILE ? [-2.6, 4.6] : [-7.2, 0, 7.2];
   for (let floor = 0; floor < FLOOR_NAMES.length; floor++) xs.forEach(x => {
     const fixture = new THREE.Group();
@@ -1885,6 +1906,9 @@ function addWarmFixtures(group) {
     cap.position.y = -.02; fixture.add(cap);
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,.38,8),lampMat);
     lamp.position.y = -.25; fixture.add(lamp);
+    const halo = new THREE.Sprite(haloMaterial);
+    halo.position.set(0,-.27,.02); halo.scale.set(2.2,2.2,1); fixture.add(halo);
+    WORLD.fixtureHalos.push(halo);
     fixture.position.set(x, floor * FLOOR_HEIGHT + 5.85, -28.2);
     fixture.traverse(node => { node.castShadow = false; node.receiveShadow = false; });
     group.add(fixture);
@@ -1899,7 +1923,7 @@ function addFloorPools(group) {
   });
   for (let floor = 0; floor < FLOOR_NAMES.length; floor++) {
     const y = floor * FLOOR_HEIGHT + .035;
-    const pools = MOBILE ? [[0,-32.4,5.6,3.1]] : [[-6.8,-30.0,4.4,2.8],[3.8,-34.0,5.6,3.1]];
+    const pools = MOBILE ? [[-2.6,-28.2,3.4,2.3],[4.6,-28.2,3.4,2.3]] : [[-7.2,-28.2,3.8,2.5],[0,-28.2,3.8,2.5],[7.2,-28.2,3.8,2.5]];
     pools.forEach(([x,z,w,d]) => {
       const pool = new THREE.Mesh(new THREE.PlaneGeometry(w,d),material);
       pool.rotation.x = -Math.PI/2;
@@ -1912,19 +1936,19 @@ function addFloorPools(group) {
 
 function buildRain(group) {
   if (REDUCE) return;
-  const count = LOW || MOBILE ? 28 : 56;
+  const count = LOW || MOBILE ? 20 : 40;
   const positions = new Float32Array(count*6);
   const random = mulberry32(0x7a1d);
   const data = {x:new Float32Array(count), y:new Float32Array(count), z:new Float32Array(count), speed:new Float32Array(count), phase:new Float32Array(count)};
   for (let i=0;i<count;i++) {
     data.x[i] = -22 + random()*44;
-    data.y[i] = 4.0 + random()*13.5;
-    data.z[i] = -62 + random()*30;
-    data.speed[i] = .72; data.phase[i] = random();
+    data.y[i] = 8.0 + random()*14;
+    data.z[i] = -70 + random()*18;
+    data.speed[i] = .48 + random()*.18; data.phase[i] = random();
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
-  const material = new THREE.LineBasicMaterial({color:0xa9d9dd,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending});
+  const material = new THREE.LineBasicMaterial({color:0xb9e7e5,transparent:true,opacity:.13,depthWrite:false,blending:THREE.AdditiveBlending});
   const rain = new THREE.LineSegments(geometry,material);
   rain.frustumCulled = false; rain.visible = false;
   rain.userData = data; group.add(rain); WORLD.rain = rain;
@@ -1942,8 +1966,8 @@ function updateRain() {
     const y = 18.0 - ((clock*data.speed[i] + data.phase[i]) % 1) * 14.0;
     const k = i*6;
     positions[k] = data.x[i]; positions[k+1] = y; positions[k+2] = data.z[i];
-    positions[k+3] = data.x[i] + .18;
-    positions[k+4] = y - .78; positions[k+5] = data.z[i];
+    positions[k+3] = data.x[i] + .12;
+    positions[k+4] = y - .62; positions[k+5] = data.z[i];
   }
   rain.geometry.attributes.position.needsUpdate = true;
 }
