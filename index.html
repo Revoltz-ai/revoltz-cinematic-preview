@@ -435,6 +435,11 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
 .foot ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
 .foot li a{ font-size:13px; color:#8f9a93; transition:color .35s; }
 .foot li a:hover{ color:var(--bone); }
+.foot li a{ position:relative; display:inline-block; }
+.foot li a::after{ content:''; position:absolute; left:0; right:0; bottom:.18em; height:1px;
+  background:var(--vermilion); transform:scaleX(0); transform-origin:left; transition:transform .35s var(--ease-out); }
+.foot li a:is(:hover,:focus-visible)::after{ transform:scaleX(1); }
+@media(prefers-reduced-motion:reduce){ .foot li a::after{ transform:scaleX(1); transition:none; } }
 .foot-brand p{ margin:16px 0 0; max-width:34ch; font-size:13px; color:#79847e; }
 .foot-base{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;
   margin-top:clamp(38px,6vh,74px); padding-top:20px; border-top:1px solid var(--line-soft);
@@ -764,6 +769,9 @@ body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transfor
 .desk-submit:hover{transform:translateY(-2px)}.desk-submit:active{transform:translateY(1px)}.desk-submit:disabled{opacity:.6;cursor:wait}
 .desk-submit:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .desk-status{min-height:1.5em;color:var(--bone);font-size:14px;line-height:1.6;margin:14px 0 0}.desk-status a{color:var(--vermilion);text-decoration:underline;text-underline-offset:3px}
+.front-desk-sign{min-height:34px;width:210px;margin:0 0 14px;padding:7px 10px;border:1px solid rgba(196,240,120,.38);color:var(--vermilion);font-size:10px;letter-spacing:.16em;text-transform:uppercase;text-align:center}
+.front-desk-sign [data-typewriter]{display:inline-block;min-width:18ch}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .scene-active #walkin .front-desk{opacity:0;transform:translateY(20px);transition:opacity .65s ease-out,transform .65s ease-out}
 .scene-active.walk-arrived #walkin .front-desk{opacity:1;transform:none}
 .no-webgl #walkin .front-desk{opacity:1;transform:none}
@@ -829,6 +837,11 @@ body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transfor
 .story-panel .h-sec{text-transform:none;letter-spacing:-.045em;font-size:clamp(2rem,5vw,4.2rem)}
 .story-panel p,.story-steps li{line-height:1.6}
 .story-lead,.story-services p,.story-steps p,.story-faq p{color:#d5ded8;font-size:1rem}
+.dinetap-flow-row{display:flex;align-items:center;gap:14px;margin:10px 0 2px;color:#c4f078}
+.dinetap-flow{width:min(100%,250px);height:42px;overflow:visible;flex:none}
+.dinetap-flow line,.dinetap-flow path,.dinetap-flow rect,.dinetap-flow circle{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.commission-badge{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border:1px solid rgba(196,240,120,.38);border-radius:999px;color:#dfe7e0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:620px){.dinetap-flow-row{align-items:flex-start;flex-direction:column;gap:8px}.dinetap-flow{width:220px}}
 .story-lead{max-width:52ch;margin:16px 0}
 .story-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .story-services article{padding:16px;border:1px solid #45605a;border-radius:8px;background:#101e25}
@@ -927,6 +940,10 @@ body.scene-active .page section.sec[data-cam]{
 #pre .pre-label{color:#deeadf;line-height:1.2;letter-spacing:.31em;margin-bottom:16px}
 #pre .pre-track{position:relative;height:2px;background:#66806b}
 #pre.done{transition:none}
+.tour-preparing{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;color:var(--bone-dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.sk-spinner-pulse{display:block;width:14px;height:14px;flex:none;border-radius:100%;background:var(--vermilion);animation:sk-pulseScaleOut 1s infinite ease-in-out}
+@keyframes sk-pulseScaleOut{0%{transform:scale(0)}100%{transform:scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sk-spinner-pulse{animation:none}.tour-preparing{margin-top:16px}}
 .wordmark-ready #opening-title{opacity:0}
 .opening-scroll .cta-arrow{rotate:135deg}
 #grain,#cursor-dot,#cursor-ring{display:none}
@@ -1046,6 +1063,11 @@ body.scene-active .page section.sec[data-cam]{
 }
 .opening-overlay{border-radius:16px;padding:26px 22px 20px}
 .story-panel{border-color:rgba(196,240,120,.28)}
+.pattern-dots-sm{
+  background-image:radial-gradient(rgba(223,231,224,.11) .7px,transparent .7px),linear-gradient(145deg,rgba(18,32,37,.72),rgba(7,15,20,.78));
+  background-size:12px 12px,auto;
+  background-blend-mode:screen,normal;
+}
 .story-services article{border-radius:10px;background:linear-gradient(145deg,rgba(16,30,37,.66),rgba(7,15,20,.75))}
 .portfolio-item{border-radius:10px;overflow:hidden}
 .showcase-content{border:0;border-top:1px solid rgba(223,231,224,.12);border-radius:0;background:linear-gradient(145deg,rgba(16,30,37,.70),rgba(7,15,20,.82))}
@@ -1157,6 +1179,7 @@ body.scene-active .page section.sec[data-cam]{
     <div class="pre-in">
       <svg class="loader-emblem" viewBox="0 0 48 48" fill="none"><path d="M24 4 44 15v18L24 44 4 33V15z" stroke="currentColor"/><path d="M15 34V14h13l6 5v5l-7 4 8 7M15 27h12" stroke="currentColor" stroke-width="2"/></svg>
       <div class="pre-label">REVOLTZ</div>
+      <div class="tour-preparing"><span class="sk-spinner-pulse" aria-hidden="true"></span><span>Preparing the tour</span></div>
       <span class="pre-track"><i id="pre-fill"></i></span>
     </div>
   </div>
@@ -1177,7 +1200,7 @@ body.scene-active .page section.sec[data-cam]{
 </header>
 
 <section class="sec story-section" id="what-we-do" data-cam="1" aria-labelledby="story-title">
-  <div class="story-panel">
+  <div class="story-panel pattern-dots-sm">
     <p class="chapter-label" data-rv="fade">Lobby / Reception</p>
     <h2 id="story-title" class="display h-sec" data-rv="up">Welcome to the Revoltz building.</h2>
     <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, and finish at the rooftop.</p>
@@ -1195,6 +1218,10 @@ body.scene-active .page section.sec[data-cam]{
     <p class="chapter-label" data-rv="fade">Floor 01 / DineTap</p>
     <h2 id="dinetap-title" class="display h-sec" data-rv="up">DineTap floor: QR menu + table ordering for Indian cafés</h2>
     <p class="offer-price" data-rv="up"><strong>₹999/month.</strong> Zero commission on orders.</p>
+    <div class="dinetap-flow-row" data-dinetap-tools data-rv="up">
+      <svg class="dinetap-flow" viewBox="0 0 250 42" role="img" aria-label="Table to kitchen ordering flow"><rect x="8" y="12" width="30" height="18" rx="2"/><circle cx="23" cy="21" r="4"/><path d="M54 21h54m-8-6 8 6-8 6M142 12h20v18h-20zM174 21h54m-8-6 8 6-8 6"/></svg>
+      <span class="commission-badge"><span data-countup>0</span>% order commission</span>
+    </div>
     <p class="story-lead" data-rv="up">Guests scan the table QR, browse the menu on their phone, place an order, and the kitchen gets the ticket. DineTap also supports dish search, vegetarian filtering, cart ordering and order tracking.</p>
     <div class="floor-links" data-rv="up">
       <a class="arrowlink" href="https://dinetap.revoltz.cc/customer.html?restaurant=chai-cafe&table=T01" target="_blank" rel="noopener">See it live — Chai Cafe <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
@@ -1282,6 +1309,8 @@ body.scene-active .page section.sec[data-cam]{
     <div class="front-desk">
       <h3>Start a conversation.</h3><p>Share a little about your business and we will get back to you.</p>
       <p class="desk-note">We only use your details to reply. No spam, and please no patient details.</p>
+      <div class="front-desk-sign" aria-hidden="true"><span data-typewriter>Front desk online</span></div>
+      <span class="sr-only">Front desk online</span>
       <form id="contact-form">
         <div class="desk-fields">
           <label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
@@ -1627,6 +1656,78 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   }, { passive: true });
   addEventListener('resize', () => { measureHeader(); }, { passive: true });
   measureHeader();
+})();
+</script>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const flow = document.querySelector('[data-dinetap-tools] .dinetap-flow');
+  const countTarget = document.querySelector('[data-dinetap-tools] [data-countup]');
+  const typeTarget = document.querySelector('[data-typewriter]');
+  let flowInView = false, vivusReady = false, vivusFailed = false, flowDone = false;
+  let countInView = false, countReady = false, countFailed = false, countDone = false;
+  let started = false;
+
+  const loadAsync = (src, done) => {
+    const script = document.createElement('script');
+    script.src = src; script.async = true;
+    script.onload = () => done(true);
+    script.onerror = () => done(false);
+    document.head.appendChild(script);
+  };
+  const staticType = () => { if (typeTarget) typeTarget.textContent = 'Front desk online'; };
+  const drawFlow = () => {
+    if (!flow || flowDone || !flowInView) return;
+    if (reduce.matches || vivusFailed) { flowDone = true; return; }
+    if (!vivusReady) return;
+    flowDone = true;
+    try { new Vivus(flow, {type:'oneByOne', duration:60, start:'autostart'}); }
+    catch { /* the inline SVG is already a complete fallback */ }
+  };
+  const finishCount = () => {
+    if (!countTarget || countDone || !countInView) return;
+    if (reduce.matches || countFailed) { countTarget.textContent = '0'; countDone = true; return; }
+    if (!countReady) return;
+    countDone = true;
+    const CountUpCtor = window.countUp?.CountUp || window.CountUp;
+    if (!CountUpCtor) { countTarget.textContent = '0'; return; }
+    try {
+      countTarget.textContent = '100';
+      const counter = new CountUpCtor(countTarget, 0, {startVal:100, duration:.9, useEasing:true});
+      if (counter.error) throw counter.error;
+      counter.start();
+    } catch { countTarget.textContent = '0'; }
+  };
+  const initTypewriter = () => {
+    if (!typeTarget || reduce.matches || !window.Typewriter) { staticType(); return; }
+    try {
+      typeTarget.textContent = '';
+      new window.Typewriter(typeTarget, {loop:false, delay:52}).typeString('Front desk online').start();
+    } catch { staticType(); }
+  };
+  const observe = () => {
+    if (!('IntersectionObserver' in window)) {
+      flowInView = countInView = true; drawFlow(); finishCount(); return;
+    }
+    if (flow) new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { flowInView = true; drawFlow(); }
+    }, {rootMargin:'0px 0px -12% 0px', threshold:.2}).observe(flow);
+    if (countTarget) new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { countInView = true; finishCount(); }
+    }, {rootMargin:'0px 0px -12% 0px', threshold:.45}).observe(countTarget);
+  };
+  const startEnhancements = () => {
+    if (started) return;
+    started = true;
+    observe();
+    if (reduce.matches) { staticType(); return; }
+    loadAsync('https://cdn.jsdelivr.net/npm/vivus@0.4.6/dist/vivus.min.js', ok => { vivusReady = ok; vivusFailed = !ok; drawFlow(); });
+    loadAsync('https://cdn.jsdelivr.net/npm/countup.js@2.9.0/dist/countUp.umd.js', ok => { countReady = ok; countFailed = !ok; finishCount(); });
+    loadAsync('https://unpkg.com/typewriter-effect@3.3.0/dist/core.js', ok => { if (ok) initTypewriter(); else staticType(); });
+  };
+  document.addEventListener('revoltz-rendered', () => requestAnimationFrame(startEnhancements), {once:true});
+  document.addEventListener('revoltz-static', () => requestAnimationFrame(startEnhancements), {once:true});
+  if (document.documentElement.classList.contains('no-webgl')) requestAnimationFrame(startEnhancements);
 })();
 </script>
 </body>
