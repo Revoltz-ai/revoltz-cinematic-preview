@@ -1470,6 +1470,13 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     try { audio.pause(); audio.muted = true; } catch {}
     if (context) { context.onstatechange = null; context.close().catch(() => {}); }
   }
+  function keepAudioRetryable() {
+    starting = false;
+    muted = true;
+    audio.muted = true;
+    if (context && gain) gain.gain.value = 0;
+    syncUi();
+  }
   function removeFirstInteractionListeners() {
     interactionEvents.forEach(name => document.removeEventListener(name, onFirstInteraction, true));
   }
@@ -1482,13 +1489,13 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
       try {
         // Keep play() directly inside the trusted gesture for iOS Safari.
         const playing = audio.play();
-        Promise.resolve(playing).then(() => level(.9), showUnavailable).catch(showUnavailable);
-      } catch { showUnavailable(); }
+        Promise.resolve(playing).then(() => { level(.9); removeFirstInteractionListeners(); }, keepAudioRetryable).catch(keepAudioRetryable);
+      } catch { keepAudioRetryable(); }
     } else {
       try {
         const playing = audio.play();
-        Promise.resolve(playing).then(() => { fadeElement(.9); syncUi(); }, showUnavailable).catch(showUnavailable);
-      } catch { showUnavailable(); }
+        Promise.resolve(playing).then(() => { fadeElement(.9); syncUi(); removeFirstInteractionListeners(); }, keepAudioRetryable).catch(keepAudioRetryable);
+      } catch { keepAudioRetryable(); }
     }
     syncUi();
   }
@@ -1509,7 +1516,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
       audio.loop = true;
       muted = mutedPass;
       audio.muted = mutedPass;
-      audio.volume = mutedPass ? 0 : 1;
+      audio.volume = fromGesture || mutedPass ? 0 : 1;
       if (AudioContextCtor) {
         if (!context || !mediaSource) {
           context = new AudioContextCtor();
@@ -1518,7 +1525,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
           mediaSource = context.createMediaElementSource(audio);
           mediaSource.connect(gain);
         }
-        gain.gain.value = mutedPass ? 0 : .46;
+        gain.gain.value = fromGesture || mutedPass ? 0 : .46;
         // Resume may be blocked outside a gesture; the first interaction retries it.
         try { Promise.resolve(context.resume()).catch(() => {}); } catch {}
       }
@@ -1530,32 +1537,33 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
         started = true;
         starting = false;
         if (context) context.onstatechange = syncUi;
-        if (fromGesture) unmuteAndFade();
-        else syncUi();
+        if (fromGesture) {
+          if (context) level(.9); else fadeElement(.9);
+          syncUi();
+          removeFirstInteractionListeners();
+        } else syncUi();
       }, () => {
         if (thisAttempt !== attempt) return;
         starting = false;
-        if (fromGesture) showUnavailable();
+        if (fromGesture) keepAudioRetryable();
         else if (!mutedPass) { starting = false; startAmbience(false, true); }
         else syncUi();
       }).catch(showUnavailable);
     } catch {
       if (thisAttempt !== attempt) return;
       starting = false;
-      if (fromGesture) showUnavailable();
+      if (fromGesture) keepAudioRetryable();
       else if (!mutedPass) startAmbience(false, true);
       else syncUi();
     }
   }
   function onFirstInteraction(event) {
-    removeFirstInteractionListeners();
     if (event.target?.closest?.('#ambience-toggle')) ignoreNextToggle = true;
     if (started) unmuteAndFade();
-    else if (starting) { attempt++; starting = false; started = true; unmuteAndFade(); }
     else startAmbience(true);
   }
   function wireFirstInteraction() {
-    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { once: true, passive: name !== 'keydown', capture: true }));
+    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { passive: name !== 'keydown', capture: true }));
   }
   if (reduced || new URLSearchParams(location.search).get('nogl') === '1') {
     toggle.hidden = true;
