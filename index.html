@@ -6,19 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Revoltz - QR menus, clinic booking, websites and AI tools</title>
 <meta name="description" content="Revoltz builds premium websites, DineTap, ClinicTap and AI automation for businesses.">
-<link rel="canonical" href="https://revoltz-ai.github.io/Revoltz/">
+<link rel="canonical" href="https://revoltz.cc/">
 <meta property="og:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta property="og:description" content="Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://revoltz-ai.github.io/Revoltz/">
-<meta property="og:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
+<meta property="og:url" content="https://revoltz.cc/">
+<meta property="og:image" content="https://revoltz.cc/revoltz-assets/og-image.jpg">
 <meta property="og:image:width" content="1731">
 <meta property="og:image:height" content="909">
 <meta property="og:image:alt" content="REVOLTZ over its illuminated city headquarters at night">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta name="twitter:description" content="Premium websites, DineTap, ClinicTap and AI automation for businesses.">
-<meta name="twitter:image" content="https://revoltz-ai.github.io/Revoltz/revoltz-assets/og-image.jpg">
+<meta name="twitter:image" content="https://revoltz.cc/revoltz-assets/og-image.jpg">
 <meta name="theme-color" content="#05070a">
 <link rel="icon" href="revoltz-assets/favicon.svg" type="image/svg+xml">
 <script>
@@ -843,7 +843,7 @@ body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transfor
 .page .nav::before{display:none}
 .page .nav-burger{display:none}
 .page .nav-links{position:static;display:flex;align-items:center;gap:3px 18px;flex-flow:row wrap;width:auto;padding:0;background:none;border:0;transform:none;opacity:1;visibility:visible;pointer-events:auto}
-.page .nav-link{display:inline-flex;align-items:center;justify-content:center;min-inline-size:44px;min-width:44px;min-height:44px;height:auto;width:auto;padding:0;border:0;font:600 .9rem system-ui,sans-serif}
+.page .nav-link{display:inline-flex;align-items:center;justify-content:center;min-inline-size:44px;min-width:44px;min-block-size:44px;min-height:44px;height:auto;width:auto;padding:0;border:0;font:600 .9rem system-ui,sans-serif}
 .page .nav-link span{height:auto;line-height:1.4;transform:none!important}
 .page .nav-link .alt{display:none}
 .page .nav-link[aria-current]{color:#c4f078}
@@ -1011,7 +1011,8 @@ body.scene-active .page section.sec[data-cam]{
 #ambience-toggle:not([hidden]){display:grid}
 #ambience-toggle .sound-waves{display:none}
 #ambience-toggle[aria-pressed="true"] .sound-off{display:none}
-#ambience-status{display:none!important}
+#ambience-status{display:none;position:fixed;right:max(18px,env(safe-area-inset-right) + 18px);bottom:max(24px,env(safe-area-inset-bottom) + 24px);z-index:56;padding:8px 12px;border:1px solid rgba(223,231,224,.24);border-radius:999px;background:#08151eee;color:#deeadf;font-size:11px;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+#ambience-status:not([hidden]){display:block}
 .portfolio-grid,.scene-active .page .portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:none;border:0}
 .scene-active .page #portfolio{isolation:isolate;background:linear-gradient(180deg,rgba(7,15,20,.78),rgba(7,15,20,.92))}
 .scene-active .page #portfolio::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,15,20,.34),rgba(7,15,20,.82) 72%,rgba(7,15,20,.94))}
@@ -1072,7 +1073,7 @@ body.scene-active .page section.sec[data-cam]{
 .page :where(a,button){min-inline-size:44px}
 .page :where(a,summary){display:inline-flex;align-items:center}
 .page .story-faq summary,.page .website-directions summary{display:flex;width:100%}
-.page .nav-burger{min-inline-size:44px;min-block-size:44px}
+.page .nav-burger{min-inline-size:44px;min-block-size:44px;padding:0}
 .rail button{min-inline-size:44px;min-block-size:44px}
 
 /* ============================================================= glass surfaces
@@ -1103,6 +1104,7 @@ body.scene-active .page section.sec[data-cam]{
 .story-faq details>p{margin-bottom:15px}
 html.faq-enhanced .story-faq details>p{max-height:0;opacity:0;overflow:hidden;margin-bottom:0;will-change:max-height,opacity}
 html.faq-enhanced .story-faq details:not([open])>p{max-height:0;opacity:0}
+html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:visible;margin-bottom:15px}
 .front-desk{background:linear-gradient(145deg,rgba(18,35,35,.74),rgba(7,13,17,.82))}
 .desk-note{margin:-12px 0 22px;color:var(--bone-dim);font-size:12px;line-height:1.5}
 .floor-links{display:grid;gap:4px;margin-top:22px}
@@ -1231,7 +1233,7 @@ html.faq-enhanced .story-faq details:not([open])>p{max-height:0;opacity:0}
 <div id="floor-progress" aria-hidden="true"></div>
 <div class="cur-dot" id="cursor-dot" aria-hidden="true"><i></i></div>
 <div class="cur-ring" id="cursor-ring" aria-hidden="true"><i></i></div>
-<span id="ambience-status" aria-hidden="true"></span>
+<span id="ambience-status" role="status" aria-live="polite" hidden></span>
 <audio id="ambience-audio" preload="none" loop playsinline src="revoltz-assets/ambience.mp3" aria-label="Revoltz ambience"></audio>
 <button type="button" id="ambience-toggle" aria-label="Toggle sound" aria-pressed="false">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg>
@@ -1252,6 +1254,7 @@ html.faq-enhanced .story-faq details:not([open])>p{max-height:0;opacity:0}
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0" aria-label="Revoltz">
   <div class="opening-overlay">
+    <h1 class="sr-only">Revoltz — QR menus, clinic booking, websites and AI tools for businesses.</h1>
     <p id="hero-tagline">QR menus for cafes. Online booking for clinics. Websites and AI tools for every business.</p>
 
     <a class="opening-scroll primary-cta" href="#portfolio"><span class="magnetic-inner">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
@@ -1336,11 +1339,11 @@ html.faq-enhanced .story-faq details:not([open])>p{max-height:0;opacity:0}
   <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">Two work samples from Revoltz, plus an open space for the next business we build for.</p></div>
   <div class="portfolio-grid">
     <article class="portfolio-item showcase" data-rv="up" data-view="0">
-      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-revoltz-site.jpg" alt="Cover view of the Revoltz cinematic website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-revoltz-site.jpg" width="1672" height="941" alt="Cover view of the Revoltz cinematic website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
       <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="#top" data-cursor>Replay the tour <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="2">
-      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-previous-site.jpg" alt="Cover view of Revoltz's previous website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the previous Revoltz website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-previous-site.jpg" width="1672" height="941" alt="Cover view of Revoltz's previous website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the previous Revoltz website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
       <div class="showcase-content"><span class="status">previous Revoltz work</span><h3>Our previous website</h3><p>Revoltz's earlier website, built before this cinematic tour.</p><a href="https://revoltz.cc" target="_blank" rel="noopener" data-cursor>View our previous website <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
@@ -1561,7 +1564,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     stopped = true;
     toggle.hidden = true;
     status.hidden = false;
-    status.textContent = '';
+    status.textContent = 'Audio unavailable';
     try { audio.pause(); audio.muted = true; } catch {}
     if (context) { context.onstatechange = null; context.close().catch(() => {}); }
   }
@@ -1642,14 +1645,14 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
         starting = false;
         if (fromGesture) keepAudioRetryable();
         else if (!mutedPass) { starting = false; startAmbience(false, true); }
-        else syncUi();
+        else showUnavailable();
       }).catch(showUnavailable);
     } catch {
       if (thisAttempt !== attempt) return;
       starting = false;
       if (fromGesture) keepAudioRetryable();
       else if (!mutedPass) startAmbience(false, true);
-      else syncUi();
+      else showUnavailable();
     }
   }
   function onFirstInteraction(event) {
@@ -1766,9 +1769,9 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   let countInView = false, countReady = false, countFailed = false, countDone = false;
   let started = false;
 
-  const loadAsync = (src, done) => {
+  const loadAsync = (src, integrity, done) => {
     const script = document.createElement('script');
-    script.src = src; script.async = true;
+    script.src = src; script.async = true; script.integrity = integrity; script.crossOrigin = 'anonymous';
     script.onload = () => done(true);
     script.onerror = () => done(false);
     document.head.appendChild(script);
@@ -1819,9 +1822,9 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     started = true;
     observe();
     if (reduce.matches) { staticType(); return; }
-    loadAsync('https://cdn.jsdelivr.net/npm/vivus@0.4.6/dist/vivus.min.js', ok => { vivusReady = ok; vivusFailed = !ok; drawFlow(); });
-    loadAsync('https://cdn.jsdelivr.net/npm/countup.js@2.9.0/dist/countUp.umd.js', ok => { countReady = ok; countFailed = !ok; finishCount(); });
-    loadAsync('https://unpkg.com/typewriter-effect@3.3.0/dist/core.js', ok => { if (ok) initTypewriter(); else staticType(); });
+    loadAsync('https://cdn.jsdelivr.net/npm/vivus@0.4.6/dist/vivus.min.js', 'sha384-H2/JUQ2ozWNVrMrubXyimhDIGYpdzhYNhsR90WosBU5Iq1GilD0bTJ0+5jgXW+zq', ok => { vivusReady = ok; vivusFailed = !ok; drawFlow(); });
+    loadAsync('https://cdn.jsdelivr.net/npm/countup.js@2.9.0/dist/countUp.umd.js', 'sha384-cZn+k4IHBZGsuT+b6toxynBSqLie8V/r2I1Zd6sKhpMw730McyK/W8zU4zOYEmb2', ok => { countReady = ok; countFailed = !ok; finishCount(); });
+    loadAsync('https://unpkg.com/typewriter-effect@3.3.0/dist/core.js', 'sha384-TFyJw8rxGwCfcx5JvDJt8yIBHHp0BkEAEA8cKUNJMX6we9f4SVz8em1APGzsYNbI', ok => { if (ok) initTypewriter(); else staticType(); });
   };
   document.addEventListener('revoltz-rendered', () => requestAnimationFrame(startEnhancements), {once:true});
   document.addEventListener('revoltz-static', () => requestAnimationFrame(startEnhancements), {once:true});

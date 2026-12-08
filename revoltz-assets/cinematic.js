@@ -2172,7 +2172,11 @@ function fallback(err) {
 
 function start() {
   document.body.classList.add('scene-active');
-  if ('ResizeObserver' in window) new ResizeObserver(scheduleResize).observe(canvas.parentElement || canvas);
+  let sceneResizeObserver = null;
+  if ('ResizeObserver' in window) {
+    sceneResizeObserver = new ResizeObserver(scheduleResize);
+    sceneResizeObserver.observe(canvas.parentElement || canvas);
+  }
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     contextLost = true;
@@ -2190,16 +2194,27 @@ function start() {
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
     if (event.matches) { disposeAtriumDust(); fallback(new Error('Reduced motion')); }
   });
-  addEventListener('resize', () => { if (!failed) scheduleResize(); }, { passive: true });
-  document.addEventListener('visibilitychange', () => document.hidden ? stopRendering() : resumeRendering());
+  const onResize = () => { if (!failed) scheduleResize(); };
+  const onVisibilityChange = () => document.hidden ? stopRendering() : resumeRendering();
+  addEventListener('resize', onResize, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
   // An embedded page can be out of view while its document remains visible.
   const sceneObserver = new IntersectionObserver(entries => {
     sceneOnscreen = entries[0].isIntersecting;
     sceneOnscreen ? resumeRendering() : stopRendering();
   });
   sceneObserver.observe($('#gl'));
-  addEventListener('pagehide', () => { stopRendering(); sceneObserver.disconnect(); });
-  addEventListener('pageshow', () => { sceneObserver.observe($('#gl')); resumeRendering(); });
+  addEventListener('pagehide', () => {
+    stopRendering(); sceneObserver.disconnect(); sceneResizeObserver?.disconnect();
+    removeEventListener('resize', onResize);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, { passive: true });
+  addEventListener('pageshow', () => {
+    sceneObserver.observe($('#gl')); sceneResizeObserver?.observe(canvas.parentElement || canvas);
+    addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    resumeRendering();
+  }, { passive: true });
   resize();
   try {
     const restoredScroll = sessionStorage.getItem('revoltz-context-scroll');
