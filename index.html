@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.</title>
+<title>Revoltz - QR menus, clinic booking, websites and AI tools</title>
 <meta name="description" content="Revoltz builds premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <link rel="canonical" href="https://revoltz-ai.github.io/Revoltz/">
 <meta property="og:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
@@ -1164,7 +1164,7 @@ body.scene-active .page section.sec[data-cam]{
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0" aria-label="Revoltz">
   <div class="opening-overlay">
-    <p id="hero-tagline">Take cafe orders by QR code, let patients book online, or get a website for your business. We also build custom AI tools to handle repetitive tasks.</p>
+    <p id="hero-tagline">QR menus for cafes. Online booking for clinics. Websites and AI tools for every business.</p>
 
     <a class="opening-scroll primary-cta" href="#portfolio"><span class="magnetic-inner">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
@@ -1437,7 +1437,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let context, gain, mediaSource, started = false, starting = false, muted = true, stopped = false, attempt = 0;
   let ignoreNextToggle = false;
-  const interactionEvents = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+  const interactionEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
   function syncUi() {
     if (stopped) return;
     const running = !context || context.state === 'running';
@@ -1471,7 +1471,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     if (context) { context.onstatechange = null; context.close().catch(() => {}); }
   }
   function removeFirstInteractionListeners() {
-    interactionEvents.forEach(name => document.removeEventListener(name, onFirstInteraction));
+    interactionEvents.forEach(name => document.removeEventListener(name, onFirstInteraction, true));
   }
   function unmuteAndFade() {
     if (stopped) return;
@@ -1555,7 +1555,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     else startAmbience(true);
   }
   function wireFirstInteraction() {
-    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { once: true, passive: name !== 'keydown' }));
+    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { once: true, passive: name !== 'keydown', capture: true }));
   }
   if (reduced || new URLSearchParams(location.search).get('nogl') === '1') {
     toggle.hidden = true;

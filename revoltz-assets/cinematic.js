@@ -543,7 +543,7 @@ function initPost() {
     uniforms: {
       tS: { value: null }, tB: { value: null }, uRes: { value: new THREE.Vector2(w, h) },
       uT: { value: 0 }, uBloom: { value: .34 }, uCA: { value: .45 }, uGrain: { value: .006 },
-      uVig: { value: 1 }, uExp: { value: .62 }, uFade: { value: 1 }, uSat: { value: 1.05 }
+      uVig: { value: 1 }, uExp: { value: .70 }, uFade: { value: 1 }, uSat: { value: 1.05 }
     },
     vertexShader: QUAD_VS,
     fragmentShader:
@@ -1423,10 +1423,10 @@ function buildCityLights() {
   /* A shallow distance falloff gives the lobby a real night-air depth while
      keeping the near copy and building edges crisp. It matches the scene's
      clear colour so the far wall dissolves into the same night. */
-  scene.fog = new THREE.Fog(0x0c1921, LOW ? 16 : 22, LOW ? 86 : 118);
-  scene.background = new THREE.Color(0x0c1921);
-  scene.add(new THREE.HemisphereLight(0x668fa0, 0x1b110e, .52));
-  const key = new THREE.DirectionalLight(0x8bb1bd, 1.05);
+  scene.fog = new THREE.Fog(0x071018, LOW ? 20 : 28, LOW ? 132 : 160);
+  scene.background = new THREE.Color(0x071018);
+  scene.add(new THREE.HemisphereLight(0x8aaeb9, 0x1c120f, .68));
+  const key = new THREE.DirectionalLight(0x91bbc4, 1.18);
   key.position.set(-14, 30, 18); key.target.position.set(0, 10, -30);
   scene.add(key.target); scene.add(key); WORLD.key = key;
   if (WANT_SHADOW) { key.castShadow = true; key.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024);
