@@ -13,6 +13,7 @@ const qn     = (k, d) => { const v = Q.get(k); return v === null ? d : parseFloa
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches;
 const LOW_MEMORY = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory <= 4;
+const DUST_ENABLED = true;
 
 const clamp  = (v, a, b) => v < a ? a : (v > b ? b : v);
 const sat    = v => clamp(v, 0, 1);
@@ -144,6 +145,55 @@ const hdr = (r, g, b) => new THREE.Color().setRGB(r, g, b);
    scales the whole surface toward a polish it should not have. */
 /* ========================================================== 5 · the world */
 const WORLD = {};                 /* named handles the page can animate */
+
+function addAtriumDust() {
+  if (!DUST_ENABLED || REDUCE || WORLD.dust || !scene) return;
+  const count = 32, random = mulberry32(0xd157);
+  const positions = new Float32Array(count * 3);
+  const baseX = new Float32Array(count), baseY = new Float32Array(count), baseZ = new Float32Array(count);
+  const speed = new Float32Array(count), phase = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const k = i * 3;
+    baseX[i] = -7 + random() * 14;
+    baseY[i] = 1.2 + random() * 7.2;
+    baseZ[i] = -22 + random() * 13;
+    speed[i] = .08 + random() * .12;
+    phase[i] = random() * TAU;
+    positions[k] = baseX[i]; positions[k + 1] = baseY[i]; positions[k + 2] = baseZ[i];
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({
+    color:0xffdda8, size:.025, transparent:true, opacity:.25, depthWrite:false
+  });
+  const dust = new THREE.Points(geometry, material);
+  dust.frustumCulled = false;
+  dust.userData = {baseX, baseY, baseZ, speed, phase};
+  scene.add(dust);
+  WORLD.dust = dust;
+}
+
+function updateAtriumDust() {
+  const dust = WORLD.dust;
+  if (!dust) return;
+  const {baseX, baseY, baseZ, speed, phase} = dust.userData;
+  const positions = dust.geometry.attributes.position.array;
+  for (let i = 0; i < baseX.length; i++) {
+    const k = i * 3, lift = (clock * speed[i] + phase[i] / TAU) % 1;
+    positions[k] = baseX[i] + Math.sin(clock * .34 + phase[i]) * .16;
+    positions[k + 1] = baseY[i] + lift * .72;
+    positions[k + 2] = baseZ[i] + Math.cos(clock * .27 + phase[i]) * .12;
+  }
+  dust.geometry.attributes.position.needsUpdate = true;
+}
+
+function disposeAtriumDust() {
+  if (!WORLD.dust) return;
+  scene?.remove(WORLD.dust);
+  WORLD.dust.geometry.dispose();
+  WORLD.dust.material.dispose();
+  WORLD.dust = null;
+}
 
 function buildWordmark() {
   /* The word is set to the frame width, so a short word is a *taller* word.
@@ -618,7 +668,17 @@ function applyCamera() {
 
 /* Hold each interior while its copy is being read, then travel on natural scroll. */
 const SECS = Array.from(document.querySelectorAll('.page section[data-cam]'));
+const ROOM_TITLES = SECS.map(section => section.querySelector('h1,h2,h3'));
+let roomTitleAnimation = null, activeRoom = -1;
 let anchors = [], maxScroll = 1, activeSec = 0;
+function revealRoomTitle(index) {
+  if (REDUCE || !ROOM_TITLES[index] || typeof ROOM_TITLES[index].animate !== 'function') return;
+  roomTitleAnimation?.cancel();
+  roomTitleAnimation = ROOM_TITLES[index].animate([
+    {opacity:.65, transform:'translateY(6px)'},
+    {opacity:1, transform:'translateY(0)'}
+  ], {duration:220, easing:'ease-out', fill:'both'});
+}
 function measure() {
   maxScroll = Math.max(1, document.documentElement.scrollHeight - vpH());
   const navHeight = document.querySelector('#nav').offsetHeight;
@@ -712,6 +772,38 @@ function splitHeadingWords() {
       });
     });
   });
+}
+
+let heroSplit = null;
+function loadHeroHeadlineSplit() {
+  const headline = $('#opening-title');
+  if (REDUCE || !headline || !headline.textContent.trim()) return;
+  const phrase = headline.textContent.replace(/\s+/g, ' ').trim();
+  headline.setAttribute('aria-label', phrase);
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js';
+  script.async = true;
+  const keepHeadlineVisible = () => { headline.style.opacity = '1'; };
+  script.onload = () => {
+    if (REDUCE || !window.SplitType) { keepHeadlineVisible(); return; }
+    try {
+      heroSplit = new window.SplitType(headline, {types:'words'});
+      headline.setAttribute('aria-label', phrase);
+      headline.querySelectorAll('.word').forEach((word, index) => {
+        word.animate([
+          {opacity:.4, transform:'translateY(8px)'},
+          {opacity:1, transform:'translateY(0)'}
+        ], {duration:300, delay:index * 35, easing:'ease-out', fill:'both'});
+      });
+    } catch { keepHeadlineVisible(); }
+  };
+  script.onerror = keepHeadlineVisible;
+  document.head.appendChild(script);
+  const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  reduceQuery.addEventListener('change', event => {
+    if (!event.matches || !heroSplit) return;
+    heroSplit.revert(); heroSplit = null; keepHeadlineVisible();
+  }, {once:true});
 }
 
 /* Foreground PNGs are section-owned until their chapter is called. At that
@@ -1150,6 +1242,7 @@ function applyResize() { if (resizePending) { resizePending = false; resize(); }
 let activeReveal = 0;
 function updateWorld(dt) {
   WORLD.uT.value = clock;
+  updateAtriumDust();
 
   // One visitor leads the entire tour; floor changes happen at the same
   // shaft passage as the camera, so there is never a duplicate figure.
@@ -1194,6 +1287,7 @@ function updateWorld(dt) {
   });
   WORLD.towerSign.material.opacity = .93 + .05*Math.sin(clock*1.1) + .012*Math.sin(clock*6);
   const arrived = Math.min(SECS.length - 1, Math.floor(RIG.smooth + .12));
+  if (arrived !== activeRoom) { activeRoom = arrived; revealRoomTitle(arrived); }
   for (let i = activeReveal + 1; i <= arrived; i++) SECS[i].classList.add('floor-arrived');
   activeReveal = Math.max(activeReveal, arrived);
 
@@ -1280,11 +1374,13 @@ function frame(now) {
   updateWorld(dt);
   render();
   if (!revealed) {
+    addAtriumDust();
     revealed = true;
     document.body.classList.add('scene-rendered', 'wordmark-live', 'wordmark-ready');
     document.dispatchEvent(new Event('revoltz-rendered'));
     preEl.classList.add('done');
     clearTimeout(watchdog);
+    requestAnimationFrame(loadHeroHeadlineSplit);
   }
   queue();
 }
@@ -1805,6 +1901,7 @@ function fallback(err) {
   if (failed) return;
   failed = true;
   clearTimeout(watchdog);
+  disposeAtriumDust();
   stopRendering();
   console.error('[revoltz] showing static chapter posters', err);
   document.documentElement.classList.add('no-webgl');
@@ -1835,7 +1932,7 @@ function start() {
     if (contextLost) location.reload();
   });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
-    if (event.matches) fallback(new Error('Reduced motion'));
+    if (event.matches) { disposeAtriumDust(); fallback(new Error('Reduced motion')); }
   });
   addEventListener('resize', () => { if (!failed) scheduleResize(); }, { passive: true });
   document.addEventListener('visibilitychange', () => document.hidden ? stopRendering() : resumeRendering());

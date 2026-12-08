@@ -69,6 +69,18 @@ a:focus-visible,button:focus-visible{outline:2px solid #c4f078;outline-offset:5p
   opacity:.055; mix-blend-mode:overlay;
   background-repeat:repeat; background-size:180px 180px;
 }
+#floor-progress{display:none}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:scroll()){
+    @keyframes floor-progress-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    #floor-progress{
+      display:block;position:fixed;inset:0 0 auto;width:100%;height:2px;z-index:70;
+      pointer-events:none;background:var(--vermilion);transform-origin:left;
+      animation:floor-progress-fill auto linear;
+      animation-timeline:scroll(root block);
+    }
+  }
+}
 #vignette{
   position:fixed; inset:0; z-index:55; pointer-events:none;
   background:radial-gradient(125% 95% at 50% 42%, transparent 40%, rgba(2,4,6,.55) 100%);
@@ -1113,6 +1125,7 @@ body.scene-active .page section.sec[data-cam]{
 
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
+<div id="floor-progress" aria-hidden="true"></div>
 <div class="cur-dot" id="cursor-dot" aria-hidden="true"><i></i></div>
 <div class="cur-ring" id="cursor-ring" aria-hidden="true"><i></i></div>
 <span id="ambience-status" class="sound-hint" role="status">Tap for sound</span>
