@@ -832,6 +832,20 @@ body[data-layout-closing="b"] .fin .eyebrow{grid-row:1;align-self:start;transfor
 .opening-overlay p{margin:8px 0 10px;font:500 clamp(1rem,2vw,1.2rem)/1.4 system-ui,sans-serif}
 .opening-scroll{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:.95rem}
 .opening-scroll span{color:#c4f078}
+.hero-scroll-hint{
+  position:absolute;left:var(--pad);bottom:max(20px,env(safe-area-inset-bottom));z-index:2;
+  display:flex;align-items:center;flex-direction:column;gap:9px;
+  color:var(--bone-dim);font-size:11px;font-weight:500;letter-spacing:.23em;text-transform:uppercase;
+  text-shadow:0 1px 12px #05070a;pointer-events:none;
+  opacity:1;transform:translateY(0);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);
+}
+.hero-scroll-hint::after{
+  content:'';width:1px;height:28px;background:linear-gradient(var(--vermilion),transparent);
+  transform-origin:top;animation:hero-hint-line 2.5s ease-in-out infinite;
+}
+.hero-scroll-hint.is-hidden{opacity:0;transform:translateY(8px)}
+@keyframes hero-hint-line{0%,100%{opacity:.45;transform:scaleY(.72)}50%{opacity:1;transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.hero-scroll-hint,.hero-scroll-hint::after{animation:none;transition:none;transform:none}}
 #pre{
   position:absolute;inset:auto 0 13px;width:64px;height:2px;margin-inline:auto;z-index:1;
   background:transparent;pointer-events:none;overflow:hidden;
@@ -1259,6 +1273,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
 
     <a class="opening-scroll primary-cta" href="#portfolio"><span class="magnetic-inner">See our work <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
+  <div class="hero-scroll-hint"><span>Scroll</span></div>
   <div id="pre" aria-hidden="true">
     <div class="pre-in">
       <svg class="loader-emblem" viewBox="0 0 48 48" fill="none"><path d="M24 4 44 15v18L24 44 4 33V15z" stroke="currentColor"/><path d="M15 34V14h13l6 5v5l-7 4 8 7M15 27h12" stroke="currentColor" stroke-width="2"/></svg>
@@ -1829,6 +1844,14 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   document.addEventListener('revoltz-rendered', () => requestAnimationFrame(startEnhancements), {once:true});
   document.addEventListener('revoltz-static', () => requestAnimationFrame(startEnhancements), {once:true});
   if (document.documentElement.classList.contains('no-webgl')) requestAnimationFrame(startEnhancements);
+})();
+</script>
+<script>
+(() => {
+  const hint = document.querySelector('.hero-scroll-hint');
+  const update = () => hint.classList.toggle('is-hidden', window.scrollY > 24);
+  update();
+  window.addEventListener('scroll', update, {passive:true});
 })();
 </script>
 </body>
